@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f8f3e8"><title>饭饭今天吃什么 · 浏览器预览</title><style>*{box-sizing:border-box} body{margin:0;background:#ebe5d9;color:#302820;font:16px/1.45 system-ui,sans-serif} main{background:#f8f3e8;min-height:100dvh;max-width:540px;margin:auto;padding:26px clamp(16px,4vw,27px) 96px} h1{font-size:clamp(30px,7vw,41px);line-height:1.12;margin:12px 0;letter-spacing:-.055em} h2{font-size:20px;margin:0} p{margin:9px 0}.muted,small{color:#6c5b4b} .brand{color:#9e3c2c;font-size:14px;font-weight:700}.head{margin-bottom:23px}.paper{padding:16px;background:#fffaf1;border:1px solid #e8dac8;border-radius:20px;margin-bottom:14px}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.spread{justify-content:space-between}.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.week{text-align:center;color:#756454;margin:10px 0;font-size:14px}.cell{height:clamp(38px,12vw,61px);position:relative;background:#f3eadb;border-radius:9px;overflow:hidden;padding:3px;align-self:stretch;text-align:left}.cell span{position:absolute;top:2px;left:5px;z-index:1;font-size:13px}.cell img{position:absolute;width:45%;height:53%;object-fit:cover;border:1px solid white;border-radius:6px;bottom:4px;left:5px;transform:rotate(-8deg)}.cell img+img{right:3px;left:auto;transform:rotate(10deg)}.cell b{position:absolute;font-size:12px;top:3px;right:4px}.today{box-shadow:inset 0 0 0 2px #a63e2d}.stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:14px}.stats div+div{border-left:1px solid #e7dbca}.stats strong{color:#a63e2d;font-size:28px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.split>*{flex:1} button,input,select,textarea{font:inherit} button{cursor:pointer;background:#f1e4d3;border:0;border-radius:12px;padding:10px 13px;color:#56382b;font-weight:650}button:focus-visible,a:focus-visible{outline:2px solid #ae452e;outline-offset:2px}.primary,.on{color:white;background:#a63e2d}.full{width:100%}.pill{border-radius:99px;padding:7px 12px;font-size:14px}.ghost{background:none;color:#963e2f;padding:5px 9px}.mint{background:#e2ead7;color:#3b573b}.bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(540px,100%);display:grid;grid-template-columns:repeat(3,1fr);background:#fffaf1;border-top:1px solid #e8dac8;padding:9px 12px max(10px,env(safe-area-inset-bottom));z-index:3}.bar button{background:none;color:#6a5949}.bar button.on{color:#a63e2d;background:#f0e3d2}.empty{text-align:center;padding:30px 10px;color:#6c5b4b}.pic{width:100%;max-height:300px;object-fit:cover;border-radius:14px;margin:8px 0}.thumb{width:54px;height:54px;object-fit:cover;border-radius:9px;vertical-align:middle;background:#efe3d1}.line{padding:12px 0;border-top:1px solid #e8dac8}.hero{text-align:center;background:#f2e4ce;padding:25px 18px}.gift{font-size:70px}.tilewall{position:relative;aspect-ratio:1.04;overflow:hidden;border-radius:13px;padding:6px}.tilewall img{position:absolute;object-fit:cover;border:4px solid #fffaf1;border-radius:9px;box-shadow:0 2px 7px #32221430;touch-action:none}.shaking img{animation:shake .65s ease both}.editing img{cursor:grab}@keyframes shake{25%{transform:translate(10px,-6px) rotate(10deg)}55%{transform:translate(-8px,6px) rotate(-8deg)}85%{transform:translate(3px,-2px)}}label{display:block;font-weight:650;margin:10px 0}label input:not([type=checkbox]),label textarea,label select{display:block;width:100%;background:#f5ebdb;border:1px solid #e7dac6;border-radius:10px;padding:9px;margin:5px 0;color:inherit}textarea{min-height:60px}.note{white-space:pre-wrap;overflow-wrap:anywhere}.animal{background:#e4ecd9;text-align:center}.animal b{font-size:52px}.pstrip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.pstrip img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px}#toast{display:none;position:fixed;z-index:4;max-width:90vw;left:50%;bottom:78px;transform:translateX(-50%);padding:10px 16px;background:#342821;color:white;border-radius:14px;text-align:center} #toast.show{display:block}
+
+/* 首页：纸本手账 */
+.calendar-page .head{margin-bottom:14px}.calendar-page .head h1{font-size:clamp(27px,6vw,34px);font-weight:650;letter-spacing:0;margin:5px 0}.calendar-page .head p{font-size:13px;margin:0;color:#856f5e}.today-note{display:flex;align-items:center;justify-content:space-between;overflow:hidden;background:#f5e5d5;border:1px solid #ead0b9;border-radius:17px 22px 18px 23px;padding:18px 20px;margin-bottom:14px}.note-kicker{font-size:12px;color:#9f5d40;letter-spacing:.1em}.note-title{font-size:18px;font-weight:650;margin-top:5px}.note-hint{font-size:12px;color:#856f5e;margin-top:2px}.note-add{margin-top:12px;background:#b95741;color:#fffaf3;border-radius:99px;padding:8px 16px;box-shadow:0 3px 0 #9f4434;font-size:13px}.food-doodle{position:relative;width:78px;height:80px;flex:none;transform:rotate(8deg)}.food-rice{position:absolute;left:15px;top:12px;width:53px;height:51px;border:2px solid #715544;border-radius:48% 50% 42% 45%;background:#fffaf1;text-align:center;padding-top:14px;font-size:9px;color:#715544;line-height:12px}.food-wrap{position:absolute;left:24px;top:47px;width:35px;height:25px;background:#70856a;border:2px solid #715544;border-radius:3px 3px 8px 8px}.food-sun{position:absolute;top:0;right:0;color:#b95741}.food-shadow{position:absolute;left:10px;bottom:0;width:65px;height:5px;border-radius:50%;background:#dcbca6}.calendar-page .paper{border-radius:17px}.calendar-page .cell{background:transparent}.calendar-page .cell.today{box-shadow:inset 0 0 0 2px #b6543e;border-radius:45% 48% 43% 49% / 43% 47% 46% 49%}.calendar-page .cell.has-meal{background:#f8eee1}.calendar-page .cell img{width:76%;height:66%;bottom:3px;left:11%;border:2px solid #fffaf1;border-radius:5px;box-shadow:0 2px 4px #73543b33}.calendar-page .cell img+img{width:50%;height:49%;right:1px;left:auto}.calendar-page .cell span{font-weight:550}.calendar-page .stats-line{text-align:center;color:#846f5d;font-size:12px;margin:4px 0 15px}.calendar-page .stats-line strong{color:#a64d39}.calendar-page .shortcut{border-radius:14px 19px 15px 18px;text-align:left}.bar button.on{background:transparent;color:#a63e2d;position:relative}.bar button.on:after{content:'';position:absolute;left:38%;right:38%;bottom:4px;height:3px;background:#a63e2d;border-radius:9px}
+</style><link rel="stylesheet" href="mobile.css?v=20261201-avatar1"></head>
+<body><main id="app"></main><div id="toast" role="status"></div><script>const browserJournal=(()=>{const module={exports:{}};
+const categories = ['粥', '面', '水饺', '米饭', '粉类', '包子／饼', '甜点', '饮品', '其他']
+const mealTypes = ['早餐', '午餐', '晚餐', '加餐', '夜宵']
+const backgrounds = ['#fbefdc', '#e5efdf', '#f5e1e6', '#e5ecf7']
+const empty = () => ({ meals: {}, candidates: {}, sessions: {}, collages: {} })
+const pad = n => String(n).padStart(2, '0')
+const dayKey = date => [date.getFullYear(), pad(date.getMonth() + 1), pad(date.getDate())].join('-')
+const clock = date => pad(date.getHours()) + ':' + pad(date.getMinutes())
+const dateAt = key => new Date(Number(key.slice(0,4)), Number(key.slice(5,7))-1, Number(key.slice(8,10)), 12)
+const today = () => dayKey(new Date())
+function shift(key, days) {
+  const date = dateAt(key)
+  date.setDate(date.getDate() + days)
+  return dayKey(date)
+}
+function weekOf(key) {
+  return shift(key, -((dateAt(key).getDay() + 6) % 7))
+}
+function moveMonth(month, amount) {
+  const date = dateAt(month + '-01')
+  date.setMonth(date.getMonth() + amount)
+  return dayKey(date).slice(0,7)
+}
+function mealsFor(state, start, end = start) {
+  return Object.values(state.meals).filter(m => m.date >= start && m.date <= end)
+    .sort((a,b) => (a.date+a.time).localeCompare(b.date+b.time) || a.id.localeCompare(b.id))
+}
+function calendar(state, month, now) {
+  const first = month + '-01'
+  const length = dateAt(shift(moveMonth(month, 1) + '-01', -1)).getDate()
+  const leading = (dateAt(first).getDay() + 6) % 7
+  const grouped = {}
+  for (const meal of mealsFor(state, first, month + '-31')) (grouped[meal.date] ||= []).push(meal)
+  const days = new Set(Object.values(state.meals).map(m => m.date))
+  let cursor = days.has(now) ? now : shift(now,-1)
+  let streak = 0
+  while (days.has(cursor)) { streak++; cursor = shift(cursor,-1) }
+  const cells = Array.from({length: Math.ceil((leading+length)/7)*7}, (_,i) => {
+    const n = i - leading + 1
+    if (n < 1 || n > length) return { key:'blank'+i }
+    const key = month+'-'+pad(n)
+    const meals = grouped[key] || []
+    return { key, n, current:key===now, count:meals.length, photos:meals.filter(m=>m.photo).slice(0,3).map(m=>m.photo.thumb || m.photo.full), more:Math.max(0, meals.length-3) }
+  })
+  return { cells, checkins:Object.keys(grouped).length, streak, stickers:Object.values(state.meals).filter(m=>m.photo).length }
+}
+function candidates(state, category, activeOnly) {
+  return Object.values(state.candidates).filter(c => (!activeOnly || c.enabled) && (!category || c.category===category))
+}
+function getResult(state, session) {
+  if (!session) return null
+  const candidate = state.candidates[session.current]
+  if (!candidate) return null
+  const recent = Object.values(state.meals).filter(m => m.name === candidate.name || m.id === candidate.mealId)
+    .sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time))[0]
+  const remaining = candidates(state, session.category, true).filter(c=>!session.seen.includes(c.id)).length
+  return { ...candidate, photo:recent?.photo || candidate.photo, lastDate:recent?.date, note:recent?.note, remaining, chosen:session.chosen, categoryFilter:session.category }
+}
+function pick(state, session) {
+  const available = candidates(state, session.category, true)
+  if (!available.length) throw Error('这个分类还没有可抽的候选')
+  let pool = available.filter(c=>!session.seen.includes(c.id))
+  if (!pool.length) { session.seen = []; pool = available }
+  const selected = pool[Math.floor(Math.random()*pool.length)]
+  session.seen.push(selected.id)
+  session.current = selected.id
+  session.chosen = false
+  return getResult(state,session)
+}
+function period(state, type, date) {
+  const start = type==='week' ? weekOf(date) : type==='year' ? date.slice(0,4)+'-01-01' : date.slice(0,7)+'-01'
+  const end = type==='week' ? shift(start,6) : type==='year' ? date.slice(0,4)+'-12-31' : shift(moveMonth(start.slice(0,7),1)+'-01',-1)
+  const key = type+'_'+start
+  return { key, start, end, photos:mealsFor(state,start,end).filter(m=>m.photo), layout:state.collages[key] || { background:0, positions:{}, hidden:{} } }
+}
+function report(state, date) {
+  const start = weekOf(date)
+  const end = shift(start,6)
+  const meals = mealsFor(state,start,end)
+  const frequencies = new Map()
+  meals.forEach(m=>frequencies.set(m.name, (frequencies.get(m.name)||0)+1))
+  const favorite = [...frequencies].sort((a,b)=>b[1]-a[1])[0]
+  let animal = null
+  if (meals.length >= 3) {
+    if (favorite[1]>=2) animal = { icon:'🐿️', name:'囤囤小松鼠', line:'喜欢的味道，值得再吃一次。你这周又遇见了'+favorite[0]+'。' }
+    else if (meals.filter(m=>m.type==='早餐').length>=2) animal = { icon:'🐦', name:'晨光小鸟', line:'把喜欢的味道留给早晨，一天就这样轻轻开始。' }
+    else if (frequencies.size>=4) animal = { icon:'🦦', name:'觅食小水獭', line:'这周的餐桌换了好几种风景，下次又想尝点什么？' }
+    else animal = { icon:'🐻', name:'暖胃小熊', line:'给寻常的一周，留几顿暖乎乎的回忆。' }
+  }
+  return { start,end,count:meals.length,days:new Set(meals.map(m=>m.date)).size, favorite:favorite?.[0] || '', photos:meals.filter(m=>m.photo).slice(0,8), animal }
+}
+function validDate(key) {
+  return typeof key==='string' && /^\d{4}-\d{2}-\d{2}$/.test(key) && dayKey(dateAt(key))===key
+}
+function checkId(id) {
+  if (typeof id!=='string' || !/^[a-z0-9-]{6,60}$/.test(id)) throw Error('记录编号无效')
+}
+function label(value, length) { return typeof value==='string' ? value.trim().slice(0,length) : '' }
+function cleanPhoto(photo) {
+  if (!photo?.full || typeof photo.full !== 'string' || photo.full.length > 1000000) return null
+  return { full:photo.full, thumb:typeof photo.thumb==='string' && photo.thumb.length<=1000000 ? photo.thumb : photo.full }
+}
+function profile(state) {
+  return { ...state.profile, meals:Object.keys(state.meals).length, candidates:Object.keys(state.candidates).length }
+}
+function edit(state, action, p) {
+  switch (action) {
+    case 'saveProfile':
+      state.profile = { name:label(p.name,24), photo:cleanPhoto(p.photo) }
+      return profile(state)
+    case 'saveMeal': {
+      const { id, date, time, type } = p
+      checkId(id)
+      const name = label(p.name,60), photo = cleanPhoto(p.photo)
+      if (!name || !photo || !validDate(date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time) || !mealTypes.includes(type)) throw Error('请确认照片、名称、时间和餐次')
+      const meal = { id, date, time, type, name, photo, note:label(p.note,300), observation:label(p.observation,180) }
+      const oldPhoto = state.meals[id]?.photo
+      const existing = Object.values(state.candidates).find(c=>c.mealId===id)
+      if (existing && existing.photo?.full===oldPhoto?.full) existing.photo=photo
+      if (p.candidateId) {
+        checkId(p.candidateId)
+        if (!categories.includes(p.category)) throw Error('请选择食物分类')
+        if (!existing) state.candidates[p.candidateId] = { id:p.candidateId, name, photo, category:p.category, enabled:true, mealId:id }
+      }
+      state.meals[id] = meal
+      return meal
+    }
+    case 'deleteMeal':
+      checkId(p.id)
+      const meal = state.meals[p.id]
+      delete state.meals[p.id]
+      for (const candidate of Object.values(state.candidates)) {
+        if (candidate.mealId===p.id) {
+          delete candidate.mealId
+          if (candidate.photo?.full===meal?.photo?.full) delete candidate.photo
+        }
+      }
+      for (const layout of Object.values(state.collages)) {
+        delete layout.positions[p.id]
+        delete layout.hidden[p.id]
+      }
+      return true
+    case 'saveCandidate': {
+      checkId(p.id)
+      const old = state.candidates[p.id]
+      const source = p.mealId && state.meals[p.mealId]
+      const name = label(p.name,60)
+      if (!name || !categories.includes(p.category)) throw Error('请填写名称和分类')
+      if (!old && source && Object.values(state.candidates).some(c=>c.mealId===source.id)) throw Error('这顿饭已加入候选')
+      const candidate = { id:p.id, name, category:p.category, enabled:p.enabled!==false }
+      const mealId = old?.mealId || source?.id
+      const photo = cleanPhoto(p.photo) || old?.photo || source?.photo
+      if (mealId) candidate.mealId = mealId
+      if (photo) candidate.photo = photo
+      state.candidates[p.id] = candidate
+      return candidate
+    }
+    case 'deleteCandidate':
+      checkId(p.id)
+      delete state.candidates[p.id]
+      return true
+    case 'startDraw': {
+      checkId(p.id)
+      if (p.category && !categories.includes(p.category)) throw Error('分类无效')
+      if (state.sessions[p.id]) return getResult(state,state.sessions[p.id])
+      const session = { category:p.category || '', seen:[], current:'', chosen:false, requestId:p.id }
+      const result = pick(state,session)
+      state.sessions[p.id] = session
+      const keys = Object.keys(state.sessions)
+      if (keys.length>50) delete state.sessions[keys[0]]
+      return result
+    }
+    case 'reroll': {
+      checkId(p.id)
+      checkId(p.requestId)
+      const session = state.sessions[p.id]
+      if (!session) throw Error('请重新开一个盲盒')
+      if (session.requestId===p.requestId) return getResult(state,session)
+      const result = pick(state,session)
+      session.requestId=p.requestId
+      return result
+    }
+    case 'choose': {
+      checkId(p.id)
+      checkId(p.candidateId)
+      const session = state.sessions[p.id]
+      if (!getResult(state,session) || !state.candidates[session.current].enabled || session.current!==p.candidateId) throw Error('候选有变化，请重新抽取')
+      session.chosen = true
+      return getResult(state,session)
+    }
+    case 'saveCollage': {
+      if (!/^(week|month)_\d{4}-\d{2}-\d{2}$/.test(p.key)) throw Error('日期范围无效')
+      const positions = {}, hidden = {}
+      Object.keys(p.positions || {}).forEach(id=>{
+        const pos = p.positions[id]
+        if (state.meals[id] && Number.isFinite(pos.x) && Number.isFinite(pos.y)) positions[id] = { x:Math.max(0,Math.min(100,pos.x)), y:Math.max(0,Math.min(100,pos.y)) }
+      })
+      Object.keys(p.hidden || {}).forEach(id=>{ if (state.meals[id] && p.hidden[id]) hidden[id] = true })
+      state.collages[p.key] = { background:backgrounds[p.background] ? p.background : 0, positions, hidden }
+      return state.collages[p.key]
+    }
+    default: throw Error('未知操作')
+  }
+}
+module.exports = { categories,mealTypes,backgrounds,empty,today,dayKey,clock,shift,weekOf,moveMonth,mealsFor,calendar,candidates,getResult,period,report,profile,edit,validDate }
+
+
+return module.exports})();
+'use strict'
+const j=browserJournal
+const $=id=>document.getElementById(id)
+const id=()=>globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+"-"+Math.random().toString(36).slice(2)
+const key='fanfan-browser-preview-v1'
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const current=j.today()
+const img=(src,alt='',cls='')=>'<img class="'+cls+'" src="'+esc(src)+'" alt="'+esc(alt)+'">'
+const button=(label,action,value='',cls='')=>'<button type="button" class="'+cls+'" data-action="'+action+'" data-value="'+esc(value)+'">'+label+'</button>'
+const select=(name,values,value)=>'<select name="'+name+'">'+values.map(x=>'<option '+(x===value?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'
+const input=(name,val,type='text')=>'<input name="'+name+'" type="'+type+'" value="'+esc(val)+'" required>'
+const note=text=>'<p class="note muted">'+esc(text)+'</p>'
+let data
+try{data=JSON.parse(localStorage.getItem(key)) || j.empty()}catch(_){data=j.empty()}
+let view='calendar',month=current.slice(0,7),day=current,editMeal=null,editCandidate=null,category='',candidateFilter='',session='',result=null
+let wallDate=current,wallType='month',wallPage=0,adjust=false,reportDate=j.weekOf(current),toastTimer
+const main=['calendar','draw','profile']
+const titles={calendar:'今天吃了什么？',day:'当天记录',editor:'记录一顿饭',draw:'下一顿，吃什么？',result:'抽签结果',candidates:'盲盒候选',wall:'我的贴纸墙',report:'每周饭报',profile:'我的饭饭今天吃什么'}
+const history=[]
+function go(next){history.push(view);view=next;render();window.scrollTo(0,0)}
+function tab(next){history.length=0;view=next;render();window.scrollTo(0,0)}
+function back(){view=history.pop()||'calendar';render()}
+function toast(text){$('toast').textContent=text;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2600)}
+function edit(action,payload){
+  const draft=structuredClone(data)
+  const result=j.edit(draft,action,payload)
+  localStorage.setItem(key,JSON.stringify(draft))
+  data=draft
+  return result
+}
+function paper(content,classes=''){return '<section class="paper '+classes+'">'+content+'</section>'}
+function empty(s){return '<div class="empty">'+s+'</div>'}
+function heading(){return '<header class="head">'+(main.includes(view)?'<div class="brand">饭饭今天吃什么 · 浏览器预览</div>':button('‹ 返回','back','','ghost'))+'<h1>'+titles[view]+'</h1>'+(view==='calendar'?'<p>把喜欢的一餐，贴进日历。</p>':'')+'</header>'}
+function nav(){return '<nav class="bar" aria-label="底部导航">'+main.map((x,i)=>button(['日历','盲盒','我的'][i],'tab',x,x===view?'on':'')).join('')+'</nav>'}
+function filters(active,action){return '<div class="actions">'+['',...j.categories].map(c=>button(c||'全部',action,c,'pill '+(c===active?'on':''))).join('')+'</div>'}
+function calendar(){
+  const m=j.calendar(data,month,current)
+  const cells=m.cells.map(c=>c.n?'<button class="cell '+(c.current?'today':'')+(c.count?' has-meal':'')+'" aria-label="'+c.key+'，'+c.count+'条记录" data-action="day" data-value="'+c.key+'"><span>'+c.n+'</span>'+c.photos.map(p=>img(p)).join('')+(c.more?'<b>+'+c.more+'</b>':'')+'</button>':'<div></div>').join('')
+  return '<div class="today-note"><div><div class="note-kicker">✿ '+Number(current.slice(5,7))+' 月 '+Number(current.slice(8,10))+' 日 · 今日饭饭</div><div class="note-title">给今天留一点好味道</div><div class="note-hint">一顿饭，也值得认真收藏。</div>'+button('＋ 记录一顿','add',current,'note-add')+'</div><div class="food-doodle" aria-hidden="true"><div class="food-sun">✳</div><div class="food-rice">● ●<br>⌣</div><div class="food-wrap"></div><div class="food-shadow"></div></div></div>'+paper('<div class="row spread">'+button('‹','month',-1)+'<h2>'+month.replace('-', ' 年 ')+' 月</h2>'+button('›','month',1)+'</div><div class="grid week">'+[...'一二三四五六日'].map(d=>'<span>'+d+'</span>').join('')+'</div><div class="grid">'+cells+'</div>')+
+    '<div class="stats-line">本月记录 <strong>'+m.checkins+' 天</strong> · 连续 <strong>'+m.streak+' 天</strong> · 收集 <strong>'+m.stickers+' 张贴纸</strong></div>'+
+    '<div class="actions split">'+button('✿ 本月贴纸墙　›','wall',month+'-01','mint shortcut')+button('✦ 本周饭报　›','report','','shortcut')+'</div>'+
+    (!m.stickers?button('填入示例记录','demo','','ghost'):'')
+}
+function daily(){
+  const meals=j.mealsFor(data,day)
+  return '<h2>'+day+'</h2><p class="muted">记录了 '+meals.length+' 顿</p>'+
+    (meals.length?meals.map(m=>paper('<small>'+m.time+' · '+m.type+'</small>'+img(m.photo.full,m.name,'pic')+'<h2>'+esc(m.name)+'</h2>'+note(m.note)+(m.observation?note('小观察 · '+m.observation):'')+
+      '<div class="actions">'+button('编辑','editMeal',m.id)+(Object.values(data.candidates).some(c=>c.mealId===m.id)?'<small>已加入盲盒候选</small>':button('加入盲盒候选','favorite',m.id))+'</div>')).join(''):paper(empty('这一天还没有记录。')))+button('＋ 再记一顿','add',day,'primary full')
+}
+function editor(){
+  const m=editMeal
+  return '<form id="mealForm">'+paper('<label>饭菜照片<input id="mealPhoto" type="file" accept="image/*"></label><div id="imagePreview">'+(m.photo?img(m.photo.full,m.name,'pic'):'')+'</div>'+
+    '<label>食物名称'+input('name',m.name)+'</label><div class="row split"><label>日期'+input('date',m.date,'date')+'</label><label>用餐时间'+input('time',m.time,'time')+'</label></div><label>餐次'+select('type',j.mealTypes,m.type)+'</label><label>备注<textarea name="note" maxlength="300">'+esc(m.note)+'</textarea></label><label>小观察<textarea name="observation" maxlength="180">'+esc(m.observation)+'</textarea></label><label><input name="favorite" type="checkbox"> 加入盲盒候选</label><label>候选分类'+select('category',j.categories,'其他')+'</label>')+
+    '<button class="primary full">保存这顿饭</button></form>'+
+    (data.meals[m.id]?button('删除这顿饭','deleteMeal',m.id,'ghost full'):'')
+}
+function draw(){
+  const count=j.candidates(data,category,true).length
+  return paper('<div class="gift" aria-hidden="true">🎁</div><h2>'+count+' 道可以抽</h2>','hero')+
+    paper('<h2>选个食物分类</h2>'+filters(category,'category'))+
+    (count?button('开盲盒','open','','primary full'):paper(empty('这个分类还没有可抽的食物。')+button('添加候选','manage',category)))+
+    button('管理盲盒候选','manage',category,'ghost full')
+}
+function outcome(){
+  if(!result)return paper(empty('请先打开一个盲盒。'))
+  return paper('<small>'+(result.chosen?'这顿决定了':'今天抽到')+'</small>'+(result.photo?img(result.photo.full,result.name,'pic'):'<div class="gift">✦</div>')+
+    '<h2>'+esc(result.name)+'</h2>'+note(result.category)+(result.lastDate?note('上次记录 · '+result.lastDate):'')+note(result.note),'hero')+
+    button(result.chosen?'去记录这顿':'就吃它',result.chosen?'recordResult':'choose','','primary full')+
+    '<div class="actions">'+button('再抽一个','reroll')+button('换个分类','back')+'</div>'+(!result.remaining?note('本轮已抽完，再抽将开始新一轮。'):'')
+}
+function candidateList(){
+  const list=j.candidates(data,candidateFilter,false)
+  if(editCandidate){
+    const c=editCandidate
+    return '<form id="candidateForm">'+paper('<label>食物名称'+input('name',c.name)+'</label><label>分类'+select('category',j.categories,c.category)+'</label><label>照片（选填）<input id="candidatePhoto" type="file" accept="image/*"></label><div id="imagePreview">'+(c.photo?img(c.photo.full,c.name,'thumb'):'')+'</div><label><input type="checkbox" name="enabled" '+(c.enabled?'checked':'')+'> 参与抽签</label>')+'<button class="primary">保存</button> '+button('取消','cancelCandidate')+' '+(data.candidates[c.id]?button('移除','deleteCandidate',c.id,'ghost'):'')+'</form>'
+  }
+  return paper(filters(candidateFilter,'candidateFilter')+(list.length?list.map(c=>'<div class="row spread line"><div class="row">'+(c.photo?img(c.photo.thumb,c.name,'thumb'):'<span>✦</span>')+'<div>'+esc(c.name)+'<br><small>'+c.category+' · '+(c.enabled?'可抽':'已暂停')+'</small></div></div>'+button('编辑','editCandidate',c.id,'ghost')+'</div>').join(''):empty('这一类还没有候选。')))+button('＋ 添加想吃的','addCandidate','','primary full')
+}
+function wallData(){
+  const p=j.period(data,wallType,wallDate), visible=p.photos.filter(m=>!p.layout.hidden[m.id])
+  const pages=Math.max(1,Math.ceil(visible.length/24));wallPage=Math.min(wallPage,pages-1)
+  const photos=visible.slice(wallPage*24,wallPage*24+24)
+  const columns=photos.length<5?2:photos.length<10?3:photos.length<17?4:5
+  const rows=Math.ceil(photos.length/columns),size=96/columns
+  const tiles=photos.map((m,i)=>({m,size,...(p.layout.positions[m.id]||{x:i%columns*100/(columns-1),y:rows<2?45:Math.floor(i/columns)*100/(rows-1)})}))
+  return {...p,pages,tiles}
+}
+function wall(){
+  const p=wallData()
+  const tiles=p.tiles.map(t=>'<img data-tile="'+t.m.id+'" src="'+esc(t.m.photo.thumb)+'" alt="'+esc(t.m.name)+'" style="width:'+t.size+'%;height:'+t.size+'%;left:'+t.x*(1-t.size/100)+'%;top:'+t.y*(1-t.size/100)+'%;transform:rotate('+((Math.round(t.x)%5-2)*3)+'deg)">').join('')
+  return '<div class="actions">'+button('本周','wallType','week',wallType==='week'?'on':'')+button('本月','wallType','month',wallType==='month'?'on':'')+'</div>'+
+    paper('<div class="row spread">'+button('‹','wallMove',-1)+'<small>'+p.start+' 至 '+p.end+'</small>'+button('›','wallMove',1)+'</div><div id="board" class="tilewall '+(adjust?'editing':'')+'" style="margin-top:12px;background:'+j.backgrounds[p.layout.background]+'">'+(tiles||empty('这个时段没有可显示的贴纸。'))+'</div>'+
+      (p.pages>1?'<div class="actions">'+(wallPage>0?button('上一页','wallPage',-1):'')+note(wallPage+1+' / '+p.pages)+(wallPage+1<p.pages?button('下一页','wallPage',1):'')+'</div>':'')+
+      '<div class="actions">'+button('换背景','background')+button(adjust?'完成调整':'调整贴纸','adjust')+button('摇一摇','shake')+(tiles?button('保存图片','exportWall','','primary'):'')+'</div>')+
+    (adjust?paper(note('拖动贴纸调整位置，或隐藏暂时不想展示的照片。')+p.photos.map(m=>'<div class="row spread line"><span>'+esc(m.name)+'</span>'+button(p.layout.hidden[m.id]?'恢复':'隐藏','hide',m.id)+'</div>').join('')):'')
+}
+function report(){
+  const r=j.report(data,reportDate)
+  return '<div class="actions split">'+button('‹ 上周','week',-1)+button('下周 ›','week',1)+'</div>'+
+    paper('<small>'+r.start+' — '+r.end+'</small>'+(r.count?'<div class="pstrip">'+r.photos.map(m=>img(m.photo.thumb,m.name)).join('')+'</div><h2>'+r.days+' 天 · '+r.count+' 顿</h2>'+note('最常记录 · '+r.favorite):empty('这一周还没有记录。')))+
+    (r.count?paper(r.animal?'<b>'+r.animal.icon+'</b><h2>'+r.animal.name+'</h2>'+note(r.animal.line):empty('记录满 3 顿，就能解锁本周动物。'),'animal')+button('保存饭报图片','exportReport','','primary full'):'')
+}
+function profile(){
+  const p=j.profile(data)
+  return paper('<h2>我的餐桌</h2>'+note('累计记录 '+p.meals+' 顿 · 盲盒候选 '+p.candidates+' 道'))+
+    paper('<div class="actions">'+button('盲盒候选','manage')+button('我的贴纸墙','wall',current)+button('历史饭报','report','history')+'</div>'+note('浏览器预览的数据只保存在当前浏览器，与微信小程序数据分开。'))
+}
+const screens={calendar,day:daily,editor,draw,result:outcome,candidates:candidateList,wall,report,profile}
+function render(){ $('app').className=view==='calendar'?'calendar-page':''; $('app').innerHTML=heading()+screens[view]()+nav() }
+function startMeal(date,name=''){
+  const time=j.clock(new Date()), hour=Number(time.slice(0,2))
+  editMeal={id:id(),date,time,type:hour<5||hour>=21?'夜宵':hour<10?'早餐':hour<14?'午餐':hour<17?'加餐':'晚餐',name,note:'',observation:''}
+  go('editor')
+}
+function setLayout(p,change){
+  const layout=structuredClone(p.layout)
+  change(layout)
+  edit('saveCollage',{key:p.key,...layout})
+  render()
+}
+function tilePhoto(emoji,color){
+  const canvas=document.createElement('canvas');canvas.width=140;canvas.height=140
+  const ctx=canvas.getContext('2d');ctx.fillStyle=color;ctx.fillRect(0,0,140,140);ctx.font='70px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(emoji,70,76)
+  const full=canvas.toDataURL('image/jpeg',.7)
+  ctx.clearRect(0,0,140,140);ctx.lineWidth=9;ctx.strokeStyle='#fff';ctx.strokeText(emoji,70,76);ctx.fillText(emoji,70,76)
+  return {full,thumb:canvas.toDataURL('image/png')}
+}
+function demo(){
+  const dishes=[['鲜虾水饺','🥟','#e5e9d6','水饺'],['番茄鸡蛋面','🍜','#f1d7b8','面'],['小米南瓜粥','🥣','#eddfb5','粥'],['芒果布丁','🍮','#f1dcc4','甜点'],['番茄鸡蛋面','🍜','#f1d7b8','面'],['草莓酸奶','🍓','#f4d8dc','甜点']]
+  dishes.forEach(([name,emoji,color,category],i)=>edit('saveMeal',{id:id(),date:j.shift(current,-i),time:i%2?'12:36':'08:50',type:i%2?'午餐':'早餐',name,photo:tilePhoto(emoji,color),category,...(i<4?{candidateId:id()}:{})}))
+  render();toast('已填入示例记录')
+}
+async function readPhoto(file){
+  const objectUrl=URL.createObjectURL(file)
+  try{
+    const picture=new Image();picture.src=objectUrl;await picture.decode()
+    const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d')
+    const resize=(max,quality)=>{
+      const factor=Math.min(1,max/Math.max(picture.width,picture.height))
+      canvas.width=Math.max(1,Math.round(picture.width*factor));canvas.height=Math.max(1,Math.round(picture.height*factor))
+      ctx.fillStyle='#fffaf1';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(picture,0,0,canvas.width,canvas.height)
+      return canvas.toDataURL('image/jpeg',quality)
+    }
+    return {full:resize(760,.78),thumb:resize(180,.66)}
+  }finally{URL.revokeObjectURL(objectUrl)}
+}
+async function download(title,description,pictures,bg,footer=''){
+  const canvas=document.createElement('canvas');canvas.width=840;canvas.height=960
+  const ctx=canvas.getContext('2d')
+  ctx.fillStyle=bg;ctx.fillRect(0,0,840,960);ctx.fillStyle='#382c22';ctx.font='bold 46px sans-serif';ctx.fillText(title,34,68);ctx.font='24px sans-serif';ctx.fillText(description,34,111)
+  for(const p of pictures){
+    const image=new Image();image.src=p.src;await image.decode()
+    const size=p.size, x=36+p.x*(768-size)/100,y=154+p.y*(675-size)/100,side=Math.min(image.width,image.height)
+    ctx.fillStyle='#fffaf1';ctx.fillRect(x-4,y-4,size+8,size+8);ctx.drawImage(image,(image.width-side)/2,(image.height-side)/2,side,side,x,y,size,size)
+  }
+  ctx.fillStyle='#382c22';ctx.fillText(footer||'饭饭手账',36,910,768)
+  const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download=title+'.png';a.click()
+}
+const actions={
+  tab,back,month:n=>{month=j.moveMonth(month,Number(n));render()},
+  day:d=>{day=d;go('day')}, add:d=>startMeal(d), editMeal:key=>{editMeal={...data.meals[key]};go('editor')},
+  deleteMeal:key=>{if(confirm('删除这顿饭？')){edit('deleteMeal',{id:key});back()}},
+  favorite:key=>{const m=data.meals[key];editCandidate={id:id(),mealId:key,name:m.name,category:'其他',enabled:true,photo:m.photo};candidateFilter='';go('candidates')},
+  category:c=>{category=c;render()}, manage:c=>{candidateFilter=c;editCandidate=null;go('candidates')},
+  open:()=>{session=id();result=edit('startDraw',{id:session,category});go('result')},
+  reroll:()=>{result=edit('reroll',{id:session,requestId:id()});render()},
+  choose:()=>{result=edit('choose',{id:session,candidateId:result.id});render()},
+  recordResult:()=>startMeal(current,result.name),
+  candidateFilter:c=>{candidateFilter=c;render()}, editCandidate:key=>{editCandidate={...data.candidates[key]};render()},
+  addCandidate:()=>{editCandidate={id:id(),name:'',category:candidateFilter||'其他',enabled:true};render()},
+  cancelCandidate:()=>{editCandidate=null;render()},
+  deleteCandidate:key=>{if(confirm('移除这个候选？')){edit('deleteCandidate',{id:key});editCandidate=null;render()}},
+  wall:d=>{wallDate=d;wallType='month';wallPage=0;adjust=false;go('wall')},
+  wallType:type=>{wallType=type;wallDate=type==='week'?current:month+'-01';wallPage=0;render()},
+  wallMove:n=>{wallDate=wallType==='week'?j.shift(wallDate,7*Number(n)):wallType==='year'?(Number(wallDate.slice(0,4))+Number(n))+'-01-01':j.moveMonth(wallDate.slice(0,7),Number(n))+'-01';wallPage=0;render()},
+  wallPage:n=>{wallPage+=Number(n);render()},adjust:()=>{adjust=!adjust;render()},
+  background:()=>{const p=wallData();setLayout(p,l=>{l.background=(l.background+1)%j.backgrounds.length})},
+  hide:key=>{const p=wallData();setLayout(p,l=>{l.hidden[key]=!l.hidden[key]})},
+  shake:()=>{$('board')?.classList.remove('shaking');requestAnimationFrame(()=>requestAnimationFrame(()=>$('board')?.classList.add('shaking')))},
+  exportWall:()=>{const p=wallData();return download('饭菜贴纸墙',p.start+' — '+p.end,p.tiles.map(t=>({...t,src:t.m.photo.thumb,size:t.size*6.8})),j.backgrounds[p.layout.background])},
+  report:value=>{reportDate=value==='history'?j.shift(j.weekOf(current),-7):j.weekOf(current);go('report')},
+  week:n=>{const next=j.shift(reportDate,7*Number(n));if(next<=current){reportDate=next;render()}},
+  exportReport:()=>{const r=j.report(data,reportDate);return download('每周饭报',r.start+' — '+r.end+' · '+r.count+' 顿',r.photos.map((m,i)=>({src:m.photo.thumb,size:210,x:i%3*50,y:Math.floor(i/3)*50})),'#f6e9d4',r.animal?r.animal.name+' · '+r.animal.line:'记录 '+r.days+' 天')},
+  demo
+}
+$('app').addEventListener('click',async e=>{
+  const el=e.target.closest('[data-action]')
+  if(!el)return
+  try{await actions[el.dataset.action](el.dataset.value)}catch(error){toast(error.message||'操作未完成')}
+})
+let photoPending
+$('app').addEventListener('change',async e=>{
+  if(e.target.id==='avatarUpload'||e.target.id==='mealPhoto'||e.target.id==='wallBackgroundUpload')return
+  const file=e.target.files?.[0]
+  if(!file)return
+  const draft=view==='editor'?editMeal:editCandidate
+  const task=readPhoto(file)
+  photoPending=task
+  try{
+    const photo=await task
+    if(draft!==editMeal&&draft!==editCandidate)return
+    draft.photo=photo
+    if($('imagePreview'))$('imagePreview').innerHTML=img(photo.full,'照片预览',view==='editor'?'pic':'thumb')
+  }catch(error){toast(error.message||'读不到这张照片，请换一张')}
+  finally{if(photoPending===task)photoPending=null}
+})
+$('app').addEventListener('submit',async e=>{
+  e.preventDefault()
+  const btn=e.target.querySelector('button:not([type])')
+  if(btn.disabled)return
+  btn.disabled=true
+  try{
+    if(photoPending)await photoPending
+    const values=Object.fromEntries(new FormData(e.target))
+    if(e.target.id==='mealForm'){
+      edit('saveMeal',{...editMeal,...values,...(values.favorite?{candidateId:id()}:{} )});back()
+    }else{
+      edit('saveCandidate',{...editCandidate,...values,enabled:values.enabled==='on'})
+      editCandidate=null;render()
+    }
+    toast('已保存')
+  }catch(error){toast(error.name==='QuotaExceededError'?'预览存储空间不足，请先移除部分记录':error.message)}
+  finally{btn.disabled=false}
+})
+let drag
+$('app').addEventListener('pointerdown',e=>{
+  if(view!=='wall'||!adjust||!e.target.dataset.tile)return
+  const p=wallData(),tile=p.tiles.find(t=>t.m.id===e.target.dataset.tile)
+  drag={p,tile,el:e.target,startX:e.clientX,startY:e.clientY,box:$('board').getBoundingClientRect()}
+  e.target.setPointerCapture(e.pointerId);e.preventDefault()
+})
+$('app').addEventListener('pointermove',e=>{
+  if(!drag)return
+  const {tile,box}=drag
+  const xRange=1-tile.size/100,yRange=1-tile.size/140,clamp=n=>Math.max(0,Math.min(100,n))
+  drag.x=clamp(tile.x+(e.clientX-drag.startX)*100/(box.width*xRange))
+  drag.y=clamp(tile.y+(e.clientY-drag.startY)*100/(box.height*yRange))
+  drag.el.style.left=(drag.x*xRange)+'%';drag.el.style.top=(drag.y*yRange)+'%'
+})
+$('app').addEventListener('pointerup',()=>{
+  const d=drag;drag=null
+  if(d?.x!==undefined)try{setLayout(d.p,l=>{l.positions[d.tile.m.id]={x:d.x,y:d.y}})}catch(error){toast(error.message)}
+})
+$('app').addEventListener('pointercancel',()=>{drag=null;render()})
+render()
+
+</script><script src="mobile.js?v=20261201-avatar1"></script></body>
+</html>
