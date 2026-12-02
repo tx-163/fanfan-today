@@ -8,6 +8,8 @@ function syncMealDraft(){
   }
   editMeal.favorite=!!form.elements.favorite?.checked;
 }
+const previousEditMeal=actions.editMeal;
+actions.editMeal=key=>{previousEditMeal(key);const candidate=Object.values(data.candidates).find(c=>c.mealId===key);if(candidate){editMeal.category=candidate.category;const chooser=$('mealForm')?.elements.category;if(chooser)chooser.value=candidate.category;}};
 $('app').addEventListener('input',syncMealDraft,true);
 $('app').addEventListener('change',syncMealDraft,true);
 const previousRender=render;
@@ -24,6 +26,7 @@ render=function(){
     const board=$('board');
     const ratio=board.clientWidth/Math.max(1,board.clientHeight);
     board.querySelectorAll('[data-tile]').forEach((el,i)=>{const t=wallData().tiles[i];el.style.height=t.size*ratio+'%';el.style.top=t.y*(1-t.size*ratio/100)+'%';el.style.setProperty('--tile-angle',t.angle+'deg');el.style.transform=`rotate(${t.angle}deg)`;el.style.zIndex=t.z;});
+    if(adjust&&selectedTile){const selected=board.querySelector(`[data-tile="${selectedTile}"]`);if(selected){selected.style.setProperty('z-index','1000','important');showResizeHandle(selected);}}
   }
 };
 $('app').addEventListener('change',e=>{if(e.target.id==='photoMode')photoMode=e.target.value;});
@@ -37,11 +40,28 @@ function loadBackgroundModule(){
   return backgroundModulePromise;
 }
 function cutoutConfig(){return {model:photoMode==='fine'?'isnet_fp16':'isnet_quint8',device:'cpu',proxyToWorker:true,output:{format:'image/png'},progress:(key,n,total)=>{const el=$('processing');if(el)el.textContent=key.startsWith('fetch:')?`首次准备抠图模型 ${total?Math.round(n/total*100):0}%（后续会缓存）`:'正在识别主体…';}};}
-async function stickerFromImage(image){
+function cleanForegroundAlpha(pixels,width,height){
+  const count=width*height,labels=new Int32Array(count),queue=new Int32Array(count),areas=[0];
+  let label=0,largest=0;
+  for(let i=0;i<count;i++){
+    if(labels[i]||pixels[i*4+3]<96)continue;
+    label++;let head=0,tail=1;queue[0]=i;labels[i]=label;
+    while(head<tail){const p=queue[head++],x=p%width;for(const n of [x>0?p-1:-1,x<width-1?p+1:-1,p-width,p+width])if(n>=0&&n<count&&!labels[n]&&pixels[n*4+3]>=96){labels[n]=label;queue[tail++]=n;}}
+    areas[label]=tail;largest=Math.max(largest,tail);
+  }
+  if(!largest)return;
+  let keep=new Uint8Array(count);
+  for(let i=0;i<count;i++)if(labels[i]&&areas[labels[i]]>=Math.max(2,largest*.025))keep[i]=1;
+  // Retain a soft three-pixel fringe around meaningful foreground components.
+  for(let pass=0;pass<3;pass++){const next=keep.slice();for(let i=0;i<count;i++)if(keep[i]){if(i%width)next[i-1]=1;if(i%width<width-1)next[i+1]=1;if(i>=width)next[i-width]=1;if(i<count-width)next[i+width]=1;}keep=next;}
+  for(let i=0;i<count;i++){const a=pixels[i*4+3];pixels[i*4+3]=keep[i]?Math.round(Math.max(0,a-24)*255/231):0;}
+}
+async function stickerFromImage(image,denoise=false){
   const c=document.createElement('canvas'),max=720,fit=Math.min(1,max/Math.max(image.width,image.height));
   c.width=Math.max(1,Math.round(image.width*fit));c.height=Math.max(1,Math.round(image.height*fit));
   let ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0,c.width,c.height);
-  const pixels=ctx.getImageData(0,0,c.width,c.height).data;
+  const imageData=ctx.getImageData(0,0,c.width,c.height),pixels=imageData.data;
+  if(denoise){cleanForegroundAlpha(pixels,c.width,c.height);ctx.putImageData(imageData,0,0);}
   let x0=c.width,y0=c.height,x1=-1,y1=-1;
   for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(pixels[(y*c.width+x)*4+3]>24){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}
   if(x1<x0)throw Error('没有识别到主体，请重新框选或使用边缘修整');
@@ -56,7 +76,7 @@ async function stickerFromImage(image){
 }
 async function removeAndOutline(file){
   const mod=await loadBackgroundModule(),blob=await (mod.removeBackground||mod.default)(file,cutoutConfig());
-  const bitmap=await createImageBitmap(blob);try{return await stickerFromImage(bitmap);}finally{bitmap.close();}
+  const bitmap=await createImageBitmap(blob);try{return await stickerFromImage(bitmap,true);}finally{bitmap.close();}
 }
 readPhoto=async function(file){
   const task=++photoTask;const original=await originalReadPhoto(file);
