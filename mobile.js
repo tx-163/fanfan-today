@@ -41,22 +41,22 @@ render=function(){
   $('app').className=view==='calendar'?'calendar-page screen-enter':'screen-enter'
   $('app').innerHTML=mobileHeading()+screens[view]()+mobileNav()+(profileOpen?profilePanel():'')
   lastMobileView=view
-  if(view==='wall'||view==='day')queueMicrotask(upgradeLegacyStickers)
+  // Legacy records are kept intact; re-cut only on explicit photo editing.
 }
 
 screens.calendar=function(){
   const m=j.calendar(data,month,current)
   const cells=m.cells.map(c=>c.n?`<button class="cell ${c.current?'today':''} ${c.count?'has-meal':''}" aria-label="${c.key}，${c.count}条记录" data-action="day" data-value="${c.key}"><span>${c.n}</span>${c.photos.map(p=>img(p,'饭菜贴纸')).join('')}${c.more?'<b>+'+c.more+'</b>':''}</button>`:'<div class="cell"></div>').join('')
-  return `<section class="paper notebook"><div class="rings">${'<i></i>'.repeat(11)}</div><div class="month-row">${button('‹','month',-1)}<h2>${month.replace('-', '年')}月</h2>${button('›','month',1)}</div><img class="calendar-watermark" src="${asset}cat-chef-egg-tart.png" alt=""><div class="grid week">${[...'一二三四五六日'].map(d=>'<span>'+d+'</span>').join('')}</div><div class="grid">${cells}</div></section><div class="stats-row"><div class="stat-pill brown"><span>本月记录<small>monthly</small></span><span class="stat-emoji" aria-hidden="true">🥯</span><strong>${m.checkins}<em>天</em></strong></div><div class="stat-pill peach"><span>连续打卡<small>streak</small></span><span class="stat-emoji" aria-hidden="true">🍦</span><strong>${m.streak}<em>天</em></strong></div><div class="stat-pill cream"><span>收集贴纸<small>stickers</small></span><span class="stat-emoji" aria-hidden="true">⭐</span><strong>${m.stickers}<em>张</em></strong></div></div><button class="home-banner" data-action="add" data-value="${current}" aria-label="记录一顿"><img src="${asset}banner-redrawn-hd.png" alt="人生苦短，再来一碗。记录一顿"></button>${!m.stickers?button('填入示例记录','demo','','ghost demo-link'):''}`
+  return `<section class="paper notebook"><div class="rings">${'<i></i>'.repeat(11)}</div><div class="month-row">${button('‹','month',-1)}<button type="button" class="month-picker-button" data-action="pickMonth">${month.replace('-', '年')}月 ▾</button>${button('›','month',1)}</div><img class="calendar-watermark" src="${asset}cat-chef-egg-tart.png" alt=""><div class="grid week">${[...'一二三四五六日'].map(d=>'<span>'+d+'</span>').join('')}</div><div class="grid">${cells}</div></section><div class="stats-row"><div class="stat-pill brown"><span>本月记录<small>monthly</small></span><span class="stat-emoji" aria-hidden="true">🥯</span><strong>${m.checkins}<em>天</em></strong></div><div class="stat-pill peach"><span>连续打卡<small>streak</small></span><span class="stat-emoji" aria-hidden="true">🍦</span><strong>${m.streak}<em>天</em></strong></div><div class="stat-pill cream"><span>收集贴纸<small>stickers</small></span><span class="stat-emoji" aria-hidden="true">⭐</span><strong>${m.stickers}<em>张</em></strong></div></div><button class="home-banner" data-action="add" data-value="${current}" aria-label="记录一顿"><img src="${asset}banner-redrawn-hd.png" alt="人生苦短，再来一碗。记录一顿"></button>${!m.stickers?button('填入示例记录','demo','','ghost demo-link'):''}`
 }
 
 screens.day=function(){
   const meals=j.mealsFor(data,day)
   const cards=meals.map((m,i)=>`<article class="day-card"><div class="day-photo">${img(m.photo.full,m.name,'day-photo-main')}${img(m.photo.thumb||m.photo.full,m.name+'贴纸','day-photo-sticker')}</div><div class="day-card-body"><div class="day-meal-meta">${esc(m.type)} · ${esc(m.time)}</div><h2>${esc(m.name)}</h2>${m.note?note(m.note):'<p class="day-empty-note">这一顿的小记</p>'}<div class="day-card-footer">${button('编辑','editMeal',m.id,'ghost')}<span>${i+1} / ${meals.length}</span></div></div></article>`).join('')
-  return `<div class="day-intro"><h2>${Number(day.slice(5,7))}月${Number(day.slice(8,10))}日</h2><p>${meals.length?'这一天记录了 '+meals.length+' 顿':'这一天还没有记录'}</p></div>${meals.length?`<div class="day-carousel" id="dayCarousel" aria-label="当天每顿饭，左右滑动查看">${cards}</div>${meals.length>1?`<div class="day-pager">${button('‹','daySlide',-1,'ghost')}<span id="dayIndex">1 / ${meals.length}</span>${button('›','daySlide',1,'ghost')}</div>`:''}`:'<section class="paper empty">记下一顿喜欢的饭吧。</section>'}${button('＋ 再记一顿','add',day,'primary full day-add')}`
+  return `<div class="day-intro"><h2>${Number(day.slice(5,7))}月${Number(day.slice(8,10))}日</h2><p>${meals.length?'记录了 '+meals.length+' 顿':'暂无记录'}</p></div>${meals.length?`<div class="day-carousel" id="dayCarousel" aria-label="当天每顿饭，左右滑动查看">${cards}</div>${meals.length>1?`<div class="day-pager">${button('‹','daySlide',-1,'ghost')}<span id="dayIndex">1 / ${meals.length}</span>${button('›','daySlide',1,'ghost')}</div>`:''}`:'<section class="paper empty">记下一顿喜欢的饭吧。</section>'}${button('＋ 再记一顿','add',day,'primary full day-add')}`
 }
-actions.daySlide=direction=>{const rail=$('dayCarousel');if(!rail)return;rail.scrollBy({left:Number(direction)*(rail.querySelector('.day-card').getBoundingClientRect().width+14),behavior:'smooth'})}
-$('app').addEventListener('scroll',e=>{if(e.target.id!=='dayCarousel')return;const rail=e.target,card=rail.querySelector('.day-card');if(!card)return;const index=Math.min(rail.children.length,Math.max(1,Math.round(rail.scrollLeft/(card.getBoundingClientRect().width+14))+1));const label=$('dayIndex');if(label)label.textContent=index+' / '+rail.children.length},true)
+actions.daySlide=direction=>{const rail=$('dayCarousel');if(!rail)return;rail.scrollBy({left:Number(direction)*rail.querySelector('.day-card').getBoundingClientRect().width,behavior:'smooth'})}
+$('app').addEventListener('scroll',e=>{if(e.target.id!=='dayCarousel')return;const rail=e.target,card=rail.querySelector('.day-card');if(!card)return;const index=Math.min(rail.children.length,Math.max(1,Math.round(rail.scrollLeft/card.getBoundingClientRect().width)+1));const label=$('dayIndex');if(label)label.textContent=index+' / '+rail.children.length},true)
 
 const formIcon={
   food:'<svg viewBox="0 0 24 24"><path d="M4 13h16l-2 7H6l-2-7ZM8 10c-2-2 2-3 0-5m4 5c-2-2 2-4 0-7m4 7c-2-2 2-3 0-5"/></svg>',
@@ -68,7 +68,7 @@ const formIcon={
 screens.editor=function(){
   const m=editMeal
   const mealChoices=j.mealTypes.map(type=>`<label class="meal-choice"><input type="radio" name="type" value="${type}" ${m.type===type?'checked':''}><span>${type}</span></label>`).join('')
-  return `<form id="mealForm"><label class="upload-zone"><div id="imagePreview">${m.photo?img(m.photo.full,m.name):'<div class="placeholder"><img src="'+asset+'cat-chef-egg-tart.png" alt=""><b>拍下这一顿</b><small>上传后调整成 4:3</small></div>'}</div><img class="editor-photo-cat" src="${asset}cat-chef-egg-tart.png" alt=""><span class="photo-change">▣ 更换照片</span><input id="mealPhoto" type="file" accept="image/*" aria-label="上传饭菜照片并裁剪成4比3"></label><div id="processing" class="processing" role="status"></div><section class="paper form-list"><div class="form-row"><span class="form-symbol">${formIcon.food}</span><label>吃了什么${input('name',m.name)}</label></div><div class="form-row"><span class="form-symbol">${formIcon.date}</span><div class="row split"><label>日期${input('date',m.date,'date')}</label><label>时间${input('time',m.time,'time')}</label></div></div><div class="form-row"><span class="form-symbol">${formIcon.meal}</span><div class="meal-field"><div class="field-title">餐次</div><div class="meal-choices">${mealChoices}</div></div></div><div class="form-row"><span class="form-symbol">${formIcon.note}</span><label>这一顿的小记<textarea name="note" maxlength="300" placeholder="这一顿有什么想记下的？">${esc(m.note)}</textarea></label></div><div class="form-row"><span class="form-symbol">${formIcon.gift}</span><div class="candidate-fields"><label class="favorite-toggle"><span>加入吃什么盲盒</span><input name="favorite" type="checkbox" ${Object.values(data.candidates).some(c=>c.mealId===m.id)?'checked':''}><i aria-hidden="true"></i></label><label>候选分类${select('category',j.categories,'其他')}</label><div class="category-add"><input id="categoryName" maxlength="12" placeholder="输入新分类" aria-label="新分类名称">${button('＋ 添加','addCategory','','secondary')}</div></div></div></section><button class="primary full editor-save">保存这一顿</button></form>${data.meals[m.id]?button('删除这顿饭','deleteMeal',m.id,'ghost full'):''}`
+  return `<form id="mealForm"><div class="upload-zone"><div id="imagePreview">${m.photo?img(m.photo.full,m.name):'<div class="placeholder"><img src="'+asset+'cat-chef-egg-tart.png" alt=""><b>拍下这一顿</b><small>上传后调整成 4:3</small></div>'}</div><img class="editor-photo-cat" src="${asset}cat-chef-egg-tart.png" alt=""><label class="photo-change" for="mealPhoto">▣ 更换照片</label><input id="mealPhoto" type="file" accept="image/*" aria-label="上传饭菜照片并框选主体"></div><div id="processing" class="processing" role="status"></div><section class="paper form-list"><div class="form-row"><span class="form-symbol">${formIcon.food}</span><label>吃了什么${input('name',m.name)}</label></div><div class="form-row"><span class="form-symbol">${formIcon.date}</span><div class="row split"><label>日期${input('date',m.date,'date')}</label><label>时间${input('time',m.time,'time')}</label></div></div><div class="form-row"><span class="form-symbol">${formIcon.meal}</span><div class="meal-field"><div class="field-title">餐次</div><div class="meal-choices">${mealChoices}</div></div></div><div class="form-row"><span class="form-symbol">${formIcon.note}</span><label>这一顿的小记（选填）<textarea name="note" maxlength="300" placeholder="这一顿有什么想记下的？">${esc(m.note)}</textarea></label></div><div class="form-row"><span class="form-symbol">${formIcon.gift}</span><div class="candidate-fields"><label class="favorite-toggle"><span>加入吃什么盲盒</span><input name="favorite" type="checkbox" ${(m.favorite??Object.values(data.candidates).some(c=>c.mealId===m.id))?'checked':''}><i aria-hidden="true"></i></label><label>候选分类${select('category',j.categories,m.category||'其他')}</label><div class="category-add"><input id="categoryName" maxlength="12" placeholder="输入新分类" aria-label="新分类名称">${button('＋ 添加','addCategory','','secondary')}</div></div></div></section><button class="primary full editor-save">保存这一顿</button></form>${data.meals[m.id]?button('删除这顿饭','deleteMeal',m.id,'ghost full'):''}`
 }
 
 screens.draw=function(){
@@ -79,7 +79,7 @@ screens.draw=function(){
 
 screens.result=function(){
   if(!result)return '<section class="paper empty">先去打开一个盲盒吧。</section>'
-  return `<section class="paper result-card"><div class="result-hero">${result.photo?img(result.photo.full,result.name,'result-photo'):`<img class="result-photo" src="${asset}cat-noodles.png" alt="饭饭推荐">`}<img class="result-cat" src="${asset}cat-chef-egg-tart.png" alt="厨师猫"><span class="result-spark one">⭐</span><span class="result-spark two">⭐</span></div><div class="result-body"><h2 class="result-title">今天吃${esc(result.name)}</h2><div class="result-sub">${esc(result.category)} · 下一顿灵感</div><div class="result-last">${result.lastDate?'上次记录：'+esc(result.lastDate):'第一次吃这道美味'}</div></div></section><div class="result-actions">${button('再抽一次','reroll','','secondary')}${button(result.chosen?'去记录这顿':'就吃这个',result.chosen?'recordResult':'choose','','primary')}</div><div class="draw-count">${result.remaining?'还剩 '+result.remaining+' 道可以抽':'本轮已抽完'}</div>`
+  return `<section class="paper result-card"><div class="result-hero">${result.photo?img(result.photo.full,result.name,'result-photo'):`<img class="result-photo" src="${asset}cat-noodles.png" alt="饭饭推荐">`}<img class="result-cat" src="${asset}cat-chef-egg-tart.png" alt="厨师猫"><span class="result-spark one">⭐</span><span class="result-spark two">⭐</span></div><div class="result-body"><h2 class="result-title">今天吃${esc(result.name)}</h2><div class="result-note">${result.note?esc(result.note):'还没有这一顿的小记'}</div><div class="result-last">${result.lastDate?esc(result.lastDate):'尚无用餐记录'}</div></div></section><div class="result-actions">${button('再抽一次','reroll','','secondary')}${button(result.chosen?'去记录这顿':'就吃这个',result.chosen?'recordResult':'choose','','primary')}</div><div class="draw-count">${result.remaining?'还剩 '+result.remaining+' 道可以抽':'本轮已抽完'}</div>`
 }
 
 const oldCandidateList=screens.candidates
@@ -229,22 +229,23 @@ $('app').addEventListener('change',async e=>{
   if(e.target.id!=='mealPhoto')return
   const file=e.target.files?.[0];if(!file)return
   if(!file.type.startsWith('image/')){toast('请选择图片文件');return}
-  const field=e.target,save=$('mealForm')?.querySelector('.editor-save')
+  const field=e.target,draft=editMeal,save=$('mealForm')?.querySelector('.editor-save')
   if(save)save.disabled=true
   const objectUrl=URL.createObjectURL(file)
   try{
     const image=new Image();image.src=objectUrl;await image.decode()
     await Promise.resolve(file)
-      .then(async cropped=>{
+      .then(async ()=>{
+        const cropped=await showCropDialog(image,{width:960,height:720,title:'框选饭菜主体',hint:'拖动、缩放照片，让主体尽量占满画面，再开始抠图'});
         const task=readPhoto(cropped);photoPending=task
         try{
           const photo=await task
-          editMeal.photo=photo
-          if($('imagePreview'))$('imagePreview').innerHTML=img(photo.full,'4:3照片预览','pic')
+          draft.photo=photo
+          if(view==='editor'&&editMeal===draft)render();
         }finally{if(photoPending===task)photoPending=null}
       })
   }catch(error){if(error!=='cancel')toast(error.message||'照片处理失败，请重试')}
-  finally{URL.revokeObjectURL(objectUrl);field.value='';if(save)save.disabled=false}
+  finally{URL.revokeObjectURL(objectUrl);field.value='';if(save)save.disabled=false;if(view==='editor'&&editMeal===draft){const currentSave=$('mealForm')?.querySelector('.editor-save');if(currentSave)currentSave.disabled=false;if($('processing'))$('processing').textContent=''}}
 })
 function showCropDialog(image,options={}){
   return new Promise((resolve,reject)=>{
@@ -264,8 +265,9 @@ function showCropDialog(image,options={}){
     let offsetX=0,offsetY=0,dragStart=null
     function paint(){
       const zoom=Number(zoomInput.value),base=Math.max(W/image.width,H/image.height),w=image.width*base*zoom,h=image.height*base*zoom
-      offsetX=Math.max((W-w)/2,Math.min((w-W)/2,offsetX));offsetY=Math.max((H-h)/2,Math.min((h-H)/2,offsetY))
-      ctx.clearRect(0,0,W,H);ctx.drawImage(image,(W-w)/2+offsetX,(H-h)/2+offsetY,w,h)
+      const limitX=Math.max(0,(w-W)/2),limitY=Math.max(0,(h-H)/2)
+      offsetX=Math.max(-limitX,Math.min(limitX,offsetX));offsetY=Math.max(-limitY,Math.min(limitY,offsetY))
+      ctx.clearRect(0,0,W,H);ctx.fillStyle='#fffaf1';ctx.fillRect(0,0,W,H);ctx.drawImage(image,(W-w)/2+offsetX,(H-h)/2+offsetY,w,h)
       ctx.strokeStyle='#fff9';ctx.lineWidth=2;ctx.strokeRect(W/3,0,W/3,H);ctx.strokeRect(0,H/3,W,H/3)
     }
     function finish(value,error){overlay.remove();document.removeEventListener('keydown',onKey);previousFocus?.focus();error?reject(error):resolve(value)}
@@ -279,7 +281,7 @@ function showCropDialog(image,options={}){
     overlay.querySelector('.crop-confirm').addEventListener('click',()=>{
       const clean=document.createElement('canvas');clean.width=W;clean.height=H
       const zoom=Number(zoomInput.value),base=Math.max(W/image.width,H/image.height),w=image.width*base*zoom,h=image.height*base*zoom
-      clean.getContext('2d').drawImage(image,(W-w)/2+offsetX,(H-h)/2+offsetY,w,h)
+      const cleanContext=clean.getContext('2d');cleanContext.fillStyle='#fffaf1';cleanContext.fillRect(0,0,W,H);cleanContext.drawImage(image,(W-w)/2+offsetX,(H-h)/2+offsetY,w,h)
       clean.toBlob(blob=>blob?finish(blob):finish(null,Error('裁剪失败，请重试')),'image/jpeg',.9)
     })
     paint()
@@ -338,43 +340,5 @@ $('app').addEventListener('pointerup',()=>{
 })
 $('app').addEventListener('pointercancel',()=>{resizing=null})
 
-async function removeAndOutline(file){
-  const mod=await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm')
-  const blob=await (mod.removeBackground||mod.default)(file,{model:'isnet'})
-  const url=URL.createObjectURL(blob)
-  try{
-    const im=new Image();im.src=url;await im.decode()
-    const side=520,scale=Math.min(1,(side-20)/Math.max(im.width,im.height))
-    const w=Math.max(1,Math.round(im.width*scale)),h=Math.max(1,Math.round(im.height*scale))
-    const c=document.createElement('canvas');c.width=w+20;c.height=h+20
-    const x=c.getContext('2d');x.drawImage(im,10,10,w,h)
-    const base=x.getImageData(0,0,c.width,c.height),out=x.createImageData(c.width,c.height)
-    const a=base.data,b=out.data,W=c.width,H=c.height
-    for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++){
-      const i=(y*W+xx)*4;if(a[i+3]>16)continue
-      let edge=false
-      for(let dy=-7;dy<=7&&!edge;dy++)for(let dx=-7;dx<=7;dx++){
-        if(dx*dx+dy*dy>49)continue
-        const nx=xx+dx,ny=y+dy
-        if(nx>=0&&ny>=0&&nx<W&&ny<H&&a[(ny*W+nx)*4+3]>80){edge=true;break}
-      }
-      if(edge){b[i]=b[i+1]=b[i+2]=255;b[i+3]=255}
-    }
-    x.clearRect(0,0,W,H);x.putImageData(out,0,0);x.drawImage(im,10,10,w,h)
-    return c.toDataURL('image/webp',.82)
-  }finally{URL.revokeObjectURL(url)}
-}
-const originalReadPhoto=readPhoto
-readPhoto=async function(file){
-  const status=$('processing');if(status)status.textContent='正在自动抠出主体并添加白色描边…'
-  try{
-    const [original,cutout]=await Promise.all([originalReadPhoto(file),removeAndOutline(file)])
-    if(cutout.length>1000000)throw Error('贴纸图片过大，请换一张更清晰简单的照片')
-    return {full:original.full,thumb:cutout}
-  }catch(error){
-    throw Error('自动抠图未完成，请检查网络后重试。'+(error.message||''))
-  }finally{if(status)status.textContent=''}
-}
+// Image processing and interaction improvements are implemented in improvements.js.
 render()
-
-
