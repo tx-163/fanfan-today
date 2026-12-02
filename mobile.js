@@ -341,4 +341,4 @@ $('app').addEventListener('pointerup',()=>{
 $('app').addEventListener('pointercancel',()=>{resizing=null})
 
 // Image processing and interaction improvements are implemented in improvements.js.
-render()
+// First render is deferred until improvements.js has installed the final layout.
