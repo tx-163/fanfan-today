@@ -35,6 +35,7 @@ render=function(){
   }
   if(view==='wall'){
     const board=$('board');
+    board.insertAdjacentHTML('beforeend',`<svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none"><defs><filter id="sticker-white-edge" x="-30%" y="-30%" width="160%" height="160%"><feMorphology in="SourceAlpha" operator="dilate" radius="2.5" result="edge"/><feFlood flood-color="white"/><feComposite in2="edge" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg>`);
     const ratio=board.clientWidth/Math.max(1,board.clientHeight);
     board.querySelectorAll('[data-tile]').forEach((el,i)=>{const t=wallData().tiles[i];el.style.height=t.size*ratio+'%';el.style.top=t.y*(1-t.size*ratio/100)+'%';el.style.setProperty('--tile-angle',t.angle+'deg');el.style.transform=`rotate(${t.angle}deg)`;el.style.zIndex=t.z;});
     if(adjust&&selectedTile){const selected=board.querySelector(`[data-tile="${selectedTile}"]`);if(selected){selected.style.setProperty('z-index','1000','important');showResizeHandle(selected);}}
@@ -76,12 +77,12 @@ async function stickerFromImage(image,denoise=false){
   let x0=c.width,y0=c.height,x1=-1,y1=-1;
   for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(pixels[(y*c.width+x)*4+3]>24){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}
   if(x1<x0)throw Error('没有识别到主体，请重新框选或使用边缘修整');
-  const w=x1-x0+1,h=y1-y0+1,size=480,pad=12,scale=(size-pad*2)/Math.max(w,h);
+  const w=x1-x0+1,h=y1-y0+1,size=480,pad=16,scale=(size-pad*2)/Math.max(w,h);
   const mask=document.createElement('canvas');mask.width=mask.height=size;
   const m=mask.getContext('2d');m.drawImage(c,x0,y0,w,h,(size-w*scale)/2,(size-h*scale)/2,w*scale,h*scale);
   const out=document.createElement('canvas');out.width=out.height=size;ctx=out.getContext('2d');
   // Bounded canvas draws replace millions of per-pixel neighbour scans.
-  for(let a=0;a<24;a++){const r=a*Math.PI/12;ctx.drawImage(mask,Math.cos(r)*5,Math.sin(r)*5);}
+  for(let a=0;a<24;a++){const r=a*Math.PI/12;ctx.drawImage(mask,Math.cos(r)*9,Math.sin(r)*9);}
   ctx.globalCompositeOperation='source-in';ctx.fillStyle='#fff';ctx.fillRect(0,0,size,size);ctx.globalCompositeOperation='source-over';ctx.drawImage(mask,0,0);
   return out.toDataURL('image/png');
 }
@@ -179,20 +180,16 @@ for(const type of ['pointerdown','pointermove','pointerup','pointercancel'])$('a
   }
 },true);
 
-let wallAudio,motionFrame=0,motionBodies=[],motionLast=0,motionUntil=0,tiltX=0,tiltY=0,lastImpact=0;
-async function unlockWallAudio(){
-  const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
-  wallAudio??=new Audio();if(wallAudio.state==='suspended')await wallAudio.resume();
-}
-$('app').addEventListener('pointerdown',()=>{if(view==='wall')unlockWallAudio().catch(()=>{});},{capture:true,passive:true});
+let motionFrame=0,motionBodies=[],motionLast=0,motionUntil=0,tiltX=0,tiltY=0,lastImpact=0;
 function collisionFeedback(speed){
   const now=performance.now();if(now-lastImpact<65||speed<25)return;lastImpact=now;
-  if(wallAudio?.state==='running'){
-    const time=wallAudio.currentTime,base=1450+Math.random()*350,volume=Math.min(.045,.012+speed/18000);
-    // Inharmonic, rapidly damped sine modes approximate a light glass clink.
-    [1,1.47,2.09,2.56].forEach((ratio,i)=>{const o=wallAudio.createOscillator(),gain=wallAudio.createGain(),length=.32/(1+i*.45);o.type='sine';o.frequency.setValueAtTime(base*ratio,time);gain.gain.setValueAtTime(.0001,time);gain.gain.exponentialRampToValueAtTime(volume/(1+i),time+.002);gain.gain.exponentialRampToValueAtTime(.0001,time+length);o.connect(gain).connect(wallAudio.destination);o.onended=()=>{o.disconnect();gain.disconnect();};o.start(time);o.stop(time+length+.01);});
-  }
   navigator.vibrate?.(Math.min(22,Math.round(speed/12)));
+}
+function updateWallTilt(gamma,beta){
+  // Apply every sensor sample directly, with stronger acceleration to reduce initial lag.
+  tiltX=Math.max(-40,Math.min(40,gamma))*28;
+  tiltY=Math.max(-35,Math.min(35,beta-25))*24;
+  startWallMotion();
 }
 function startWallMotion(kick=false){
   const board=$('board');if(!board||adjust||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -215,11 +212,11 @@ function stepWallMotion(now){
 }
 playWallShake=()=>startWallMotion(true);
 actions.shake=async()=>{
-  try{await unlockWallAudio();
+  try{
     for(const Sensor of [window.DeviceMotionEvent,window.DeviceOrientationEvent])if(typeof Sensor?.requestPermission==='function'){const permission=await Sensor.requestPermission();if(permission!=='granted')toast('未获得传感器权限，仍可点按钮摇动');}
   }catch(error){toast('传感器不可用，仍可点按钮摇动');}
   startWallMotion(true);
 };
-window.addEventListener('deviceorientation',e=>{if(view!=='wall'||e.gamma==null)return;tiltX=Math.max(-35,Math.min(35,e.gamma))*12;tiltY=Math.max(-30,Math.min(30,e.beta-25))*9;startWallMotion();});
+window.addEventListener('deviceorientation',e=>{if(view!=='wall'||e.gamma==null)return;if(e.beta==null)return;const angle=(screen.orientation?.angle??window.orientation??0)*Math.PI/180;updateWallTilt(e.gamma*Math.cos(angle)+(e.beta-25)*Math.sin(angle),25+(e.beta-25)*Math.cos(angle)-e.gamma*Math.sin(angle));});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(motionFrame);motionFrame=0;motionBodies=[];}});
 render();
