@@ -74,4 +74,6 @@ input,textarea,select{font-size:16px!important}.form-list label{cursor:default}.
 /* Only actual days of this month receive the warm rounded card surface. */
 .calendar-page .grid:not(.week){gap:4px;border:0}
 .calendar-page .cell,.calendar-page .cell:nth-child(7n+1){border:0;border-radius:12px;background:transparent;box-shadow:none}
-.calendar-page button.cell,.calendar-page button.cell:nth-child(7n+1),.calendar-page button.cell.has-meal,.calendar-page button.cell.today{background:#F1E9DC;border-radius:12px}
+.calendar-page button.cell,.calendar-page button.cell:nth-child(7n+1),.calendar-page button.cell.has-meal,.calendar-page button.cell.today{background:rgba(247,241,232,.55);border-radius:12px}
+
+.calendar-page .calendar-watermark{opacity:.16}
