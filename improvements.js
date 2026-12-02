@@ -1,6 +1,16 @@
 /* Fanfan mobile fixes. No photo leaves the browser during segmentation. */
 const originalReadPhoto=readPhoto;
 let photoMode='fast',backgroundModulePromise,photoTask=0;
+let photoProgress={phase:'idle',owner:'',label:'',value:null};
+function setPhotoProgress(phase,label,value=null){
+  photoProgress={phase,label,value,owner:editMeal?.id||''};renderPhotoProgress();
+}
+function renderPhotoProgress(){
+  const status=$('processing');if(!status||photoProgress.owner!==editMeal?.id||photoProgress.phase==='idle')return;
+  const {phase,label,value}=photoProgress;
+  const percent=value===null?'':Math.round(value*100)+'%';
+  status.innerHTML=`<div class="photo-progress ${phase}" role="group" aria-label="照片处理进度"><div class="photo-progress-label"><span>${esc(label)}</span><strong>${percent}</strong></div><progress aria-label="${esc(label)}" max="1" ${value===null?'':`value="${value}"`}></progress><small>${phase==='download'?'此百分比仅表示当前资源文件的下载进度。':phase==='prepare'||phase==='inference'||phase==='outline'?'处理中，尚未完成。你可以继续填写下方内容。':phase==='done'?'处理已完成，可以保存这一顿。':'可以保存原图，或点击重新抠图重试。'}</small></div>`;
+}
 function syncMealDraft(){
   const form=$('mealForm');if(!form||!editMeal)return;
   for(const name of ['name','date','time','type','note','category']){
@@ -21,6 +31,7 @@ render=function(){
     const zone=$('mealForm').querySelector('.upload-zone');
     zone.insertAdjacentHTML('afterend',`<div class="photo-tools">${button('调整照片大小 / 位置','reframePhoto','','secondary')}${button('修整贴纸边缘','refineSticker','','secondary')}${editMeal.photo?button('重新抠图','recutPhoto','','secondary'):''}<label>抠图模式 <select id="photoMode"><option value="fast" ${photoMode==='fast'?'selected':''}>快速</option><option value="fine" ${photoMode==='fine'?'selected':''}>精细</option><option value="original" ${photoMode==='original'?'selected':''}>保留原图</option></select></label></div>`);
     if(photoPending){$('processing').textContent='图片正在处理中，可以先填写其他内容';$('mealForm').querySelector('.editor-save').disabled=true;}
+    renderPhotoProgress();
   }
   if(view==='wall'){
     const board=$('board');
@@ -39,7 +50,7 @@ function loadBackgroundModule(){
   if(!backgroundModulePromise)backgroundModulePromise=import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm').catch(()=>import('https://esm.sh/@imgly/background-removal@1.7.0')).catch(error=>{backgroundModulePromise=null;throw error;});
   return backgroundModulePromise;
 }
-function cutoutConfig(){return {model:photoMode==='fine'?'isnet_fp16':'isnet_quint8',device:'cpu',proxyToWorker:true,output:{format:'image/png'},progress:(key,n,total)=>{const el=$('processing');if(el)el.textContent=key.startsWith('fetch:')?`首次准备抠图模型 ${total?Math.round(n/total*100):0}%（后续会缓存）`:'正在识别主体…';}};}
+function cutoutConfig(){return {model:photoMode==='fine'?'isnet_fp16':'isnet_quint8',device:'cpu',proxyToWorker:true,output:{format:'image/png'},progress:(key,n,total)=>{if(key.startsWith('fetch:'))setPhotoProgress('download','正在下载抠图资源',total>0?Math.max(0,Math.min(1,n/total)):null);else setPhotoProgress('inference','正在识别并抠出主体');}};}
 function cleanForegroundAlpha(pixels,width,height){
   const count=width*height,labels=new Int32Array(count),queue=new Int32Array(count),areas=[0];
   let label=0,largest=0;
@@ -75,19 +86,22 @@ async function stickerFromImage(image,denoise=false){
   return out.toDataURL('image/png');
 }
 async function removeAndOutline(file){
-  const mod=await loadBackgroundModule(),blob=await (mod.removeBackground||mod.default)(file,cutoutConfig());
+  const mod=await loadBackgroundModule();setPhotoProgress('inference','正在识别并抠出主体');
+  const blob=await (mod.removeBackground||mod.default)(file,cutoutConfig());
+  setPhotoProgress('outline','正在清理边缘并生成贴纸');
   const bitmap=await createImageBitmap(blob);try{return await stickerFromImage(bitmap,true);}finally{bitmap.close();}
 }
 readPhoto=async function(file){
-  const task=++photoTask;const original=await originalReadPhoto(file);
-  if(photoMode==='original')return original;
-  const status=$('processing');if(status)status.textContent='正在抠图，首次需要下载模型；可以继续填写表单';
+  const task=++photoTask;setPhotoProgress('prepare','正在准备照片与抠图引擎');
+  const original=await originalReadPhoto(file);
+  if(photoMode==='original'){setPhotoProgress('done','照片已就绪（保留原图）',1);return original;}
   try{
     const cutout=await removeAndOutline(file);
     if(cutout.length>1000000)throw Error('贴纸体积过大');
+    setPhotoProgress('done','抠图完成',1);
     return {...original,thumb:cutout};
-  }catch(error){toast('自动抠图未完成，已保留照片；可重试或手动修整贴纸');return original;}
-  finally{if(task===photoTask&&$('processing'))$('processing').textContent='';}
+  }catch(error){setPhotoProgress('warning','抠图未完成，已保留原图');toast('自动抠图未完成，已保留照片；可重试或手动修整贴纸');return original;}
+  finally{if(task===photoTask)renderPhotoProgress();}
 };
 actions.reframePhoto=async()=>{
   if(!editMeal.photo){$('mealPhoto').click();return;}
@@ -166,9 +180,18 @@ for(const type of ['pointerdown','pointermove','pointerup','pointercancel'])$('a
 },true);
 
 let wallAudio,motionFrame=0,motionBodies=[],motionLast=0,motionUntil=0,tiltX=0,tiltY=0,lastImpact=0;
+async function unlockWallAudio(){
+  const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
+  wallAudio??=new Audio();if(wallAudio.state==='suspended')await wallAudio.resume();
+}
+$('app').addEventListener('pointerdown',()=>{if(view==='wall')unlockWallAudio().catch(()=>{});},{capture:true,passive:true});
 function collisionFeedback(speed){
-  const now=performance.now();if(now-lastImpact<130||speed<70)return;lastImpact=now;
-  if(wallAudio?.state==='running'){const o=wallAudio.createOscillator(),gain=wallAudio.createGain();o.type='triangle';o.frequency.setValueAtTime(400+Math.random()*450,wallAudio.currentTime);gain.gain.setValueAtTime(Math.min(.08,speed/6000),wallAudio.currentTime);gain.gain.exponentialRampToValueAtTime(.001,wallAudio.currentTime+.07);o.connect(gain).connect(wallAudio.destination);o.start();o.stop(wallAudio.currentTime+.08);}
+  const now=performance.now();if(now-lastImpact<65||speed<25)return;lastImpact=now;
+  if(wallAudio?.state==='running'){
+    const time=wallAudio.currentTime,base=1450+Math.random()*350,volume=Math.min(.045,.012+speed/18000);
+    // Inharmonic, rapidly damped sine modes approximate a light glass clink.
+    [1,1.47,2.09,2.56].forEach((ratio,i)=>{const o=wallAudio.createOscillator(),gain=wallAudio.createGain(),length=.32/(1+i*.45);o.type='sine';o.frequency.setValueAtTime(base*ratio,time);gain.gain.setValueAtTime(.0001,time);gain.gain.exponentialRampToValueAtTime(volume/(1+i),time+.002);gain.gain.exponentialRampToValueAtTime(.0001,time+length);o.connect(gain).connect(wallAudio.destination);o.onended=()=>{o.disconnect();gain.disconnect();};o.start(time);o.stop(time+length+.01);});
+  }
   navigator.vibrate?.(Math.min(22,Math.round(speed/12)));
 }
 function startWallMotion(kick=false){
@@ -192,7 +215,7 @@ function stepWallMotion(now){
 }
 playWallShake=()=>startWallMotion(true);
 actions.shake=async()=>{
-  try{const Audio=window.AudioContext||window.webkitAudioContext;if(Audio){wallAudio??=new Audio();await wallAudio.resume();}
+  try{await unlockWallAudio();
     for(const Sensor of [window.DeviceMotionEvent,window.DeviceOrientationEvent])if(typeof Sensor?.requestPermission==='function'){const permission=await Sensor.requestPermission();if(permission!=='granted')toast('未获得传感器权限，仍可点按钮摇动');}
   }catch(error){toast('传感器不可用，仍可点按钮摇动');}
   startWallMotion(true);

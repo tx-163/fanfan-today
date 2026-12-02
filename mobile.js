@@ -245,7 +245,7 @@ $('app').addEventListener('change',async e=>{
         }finally{if(photoPending===task)photoPending=null}
       })
   }catch(error){if(error!=='cancel')toast(error.message||'照片处理失败，请重试')}
-  finally{URL.revokeObjectURL(objectUrl);field.value='';if(save)save.disabled=false;if(view==='editor'&&editMeal===draft){const currentSave=$('mealForm')?.querySelector('.editor-save');if(currentSave)currentSave.disabled=false;if($('processing'))$('processing').textContent=''}}
+  finally{URL.revokeObjectURL(objectUrl);field.value='';if(save)save.disabled=false;if(view==='editor'&&editMeal===draft){const currentSave=$('mealForm')?.querySelector('.editor-save');if(currentSave)currentSave.disabled=false;if(typeof renderPhotoProgress==='function')renderPhotoProgress();else if($('processing'))$('processing').textContent=''}}
 })
 function showCropDialog(image,options={}){
   return new Promise((resolve,reject)=>{
