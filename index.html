@@ -4,7 +4,7 @@
 
 /* 首页：纸本手账 */
 .calendar-page .head{margin-bottom:14px}.calendar-page .head h1{font-size:clamp(27px,6vw,34px);font-weight:650;letter-spacing:0;margin:5px 0}.calendar-page .head p{font-size:13px;margin:0;color:#856f5e}.today-note{display:flex;align-items:center;justify-content:space-between;overflow:hidden;background:#f5e5d5;border:1px solid #ead0b9;border-radius:17px 22px 18px 23px;padding:18px 20px;margin-bottom:14px}.note-kicker{font-size:12px;color:#9f5d40;letter-spacing:.1em}.note-title{font-size:18px;font-weight:650;margin-top:5px}.note-hint{font-size:12px;color:#856f5e;margin-top:2px}.note-add{margin-top:12px;background:#b95741;color:#fffaf3;border-radius:99px;padding:8px 16px;box-shadow:0 3px 0 #9f4434;font-size:13px}.food-doodle{position:relative;width:78px;height:80px;flex:none;transform:rotate(8deg)}.food-rice{position:absolute;left:15px;top:12px;width:53px;height:51px;border:2px solid #715544;border-radius:48% 50% 42% 45%;background:#fffaf1;text-align:center;padding-top:14px;font-size:9px;color:#715544;line-height:12px}.food-wrap{position:absolute;left:24px;top:47px;width:35px;height:25px;background:#70856a;border:2px solid #715544;border-radius:3px 3px 8px 8px}.food-sun{position:absolute;top:0;right:0;color:#b95741}.food-shadow{position:absolute;left:10px;bottom:0;width:65px;height:5px;border-radius:50%;background:#dcbca6}.calendar-page .paper{border-radius:17px}.calendar-page .cell{background:transparent}.calendar-page .cell.today{box-shadow:inset 0 0 0 2px #b6543e;border-radius:45% 48% 43% 49% / 43% 47% 46% 49%}.calendar-page .cell.has-meal{background:#f8eee1}.calendar-page .cell img{width:76%;height:66%;bottom:3px;left:11%;border:2px solid #fffaf1;border-radius:5px;box-shadow:0 2px 4px #73543b33}.calendar-page .cell img+img{width:50%;height:49%;right:1px;left:auto}.calendar-page .cell span{font-weight:550}.calendar-page .stats-line{text-align:center;color:#846f5d;font-size:12px;margin:4px 0 15px}.calendar-page .stats-line strong{color:#a64d39}.calendar-page .shortcut{border-radius:14px 19px 15px 18px;text-align:left}.bar button.on{background:transparent;color:#a63e2d;position:relative}.bar button.on:after{content:'';position:absolute;left:38%;right:38%;bottom:4px;height:3px;background:#a63e2d;border-radius:9px}
-</style><link rel="stylesheet" href="mobile.css?v=20261202-mobile9"><link rel="stylesheet" href="improvements.css?v=20261202-mobile9"></head>
+</style><link rel="stylesheet" href="mobile.css?v=20261218-storage1"><link rel="stylesheet" href="improvements.css?v=20261218-storage1"></head>
 <body><main id="app"></main><div id="toast" role="status"></div><script>const browserJournal=(()=>{const module={exports:{}};
 const categories = ['粥', '面', '水饺', '米饭', '粉类', '包子／饼', '甜点', '饮品', '其他']
 const mealTypes = ['早餐', '午餐', '晚餐', '加餐', '夜宵']
@@ -227,6 +227,64 @@ const input=(name,val,type='text')=>'<input name="'+name+'" type="'+type+'" valu
 const note=text=>'<p class="note muted">'+esc(text)+'</p>'
 let data
 try{data=JSON.parse(localStorage.getItem(key)) || j.empty()}catch(_){data=j.empty()}
+// Keep the small journal index in localStorage and move photo data URLs into IndexedDB.
+const photoStoreName='fanfan-browser-preview-photos-v1'
+let photoStoreDb=null,photoStoreRows=new Map(),photoStoreQueue=Promise.resolve()
+function photoRows(state){
+  const rows=new Map()
+  for(const [id,meal] of Object.entries(state.meals||{}))if(meal.photo)rows.set('meal:'+id,meal.photo)
+  for(const [id,candidate] of Object.entries(state.candidates||{}))if(candidate.photo)rows.set('candidate:'+id,candidate.photo)
+  if(state.profile?.photo)rows.set('profile',state.profile.photo)
+  return rows
+}
+function withoutPhotos(state){
+  const copy=structuredClone(state)
+  for(const meal of Object.values(copy.meals||{}))delete meal.photo
+  for(const candidate of Object.values(copy.candidates||{}))delete candidate.photo
+  if(copy.profile)delete copy.profile.photo
+  return copy
+}
+function openPhotoStore(){
+  if(photoStoreDb)return Promise.resolve(photoStoreDb)
+  return new Promise((resolve,reject)=>{
+    if(!('indexedDB'in window)){reject(Error('此浏览器不支持本地照片数据库'));return}
+    const request=indexedDB.open(photoStoreName,1)
+    request.onupgradeneeded=()=>request.result.createObjectStore('photos',{keyPath:'key'})
+    request.onsuccess=()=>{photoStoreDb=request.result;resolve(photoStoreDb)}
+    request.onerror=()=>reject(request.error||Error('无法打开本地照片数据库'))
+  })
+}
+function readPhotoRows(db){return new Promise((resolve,reject)=>{const request=db.transaction('photos').objectStore('photos').getAll();request.onsuccess=()=>resolve(request.result||[]);request.onerror=()=>reject(request.error)})}
+async function persistSnapshot(snapshot){
+  let db
+  try{db=await openPhotoStore()}catch(error){localStorage.setItem(key,JSON.stringify(snapshot));throw error}
+  const next=photoRows(snapshot),tx=db.transaction('photos','readwrite'),store=tx.objectStore('photos')
+  for(const key of photoStoreRows.keys())if(!next.has(key))store.delete(key)
+  for(const [key,value] of next)if(photoStoreRows.get(key)?.full!==value.full||photoStoreRows.get(key)?.thumb!==value.thumb)store.put({key,value})
+  await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||Error('照片保存失败'));tx.onabort=()=>reject(tx.error||Error('照片保存失败'))})
+  photoStoreRows=next
+  localStorage.setItem(key,JSON.stringify(withoutPhotos(snapshot)))
+}
+function persistData(snapshot=data){
+  const copy=structuredClone(snapshot)
+  photoStoreQueue=photoStoreQueue.catch(()=>{}).then(()=>persistSnapshot(copy)).catch(error=>{console.error('Photo storage failed',error);toast('照片保存失败：请检查设备空间后重试');throw error})
+  return photoStoreQueue
+}
+async function initializePhotoStorage(){
+  $('app').inert=true
+  try{
+    const db=await openPhotoStore(),records=await readPhotoRows(db)
+    photoStoreRows=new Map(records.map(row=>[row.key,row.value]))
+    const legacy=JSON.parse(localStorage.getItem(key)||'null')
+    if(legacy)data=legacy
+    for(const [id,meal] of Object.entries(data.meals||{}))if(!meal.photo&&photoStoreRows.has('meal:'+id))meal.photo=photoStoreRows.get('meal:'+id)
+    for(const [id,candidate] of Object.entries(data.candidates||{}))if(!candidate.photo&&photoStoreRows.has('candidate:'+id))candidate.photo=photoStoreRows.get('candidate:'+id)
+    if(data.profile&&!data.profile.photo&&photoStoreRows.has('profile'))data.profile.photo=photoStoreRows.get('profile')
+    await persistData(data)
+    Promise.resolve(navigator.storage?.persist?.()).catch(()=>{})
+  }catch(error){console.warn('Using legacy browser storage',error)}
+  finally{$('app').inert=false;render()}
+}
 let view='calendar',month=current.slice(0,7),day=current,editMeal=null,editCandidate=null,category='',candidateFilter='',session='',result=null
 let wallDate=current,wallType='month',wallPage=0,adjust=false,reportDate=j.weekOf(current),toastTimer
 const main=['calendar','draw','profile']
@@ -239,8 +297,8 @@ function toast(text){$('toast').textContent=text;$('toast').classList.add('show'
 function edit(action,payload){
   const draft=structuredClone(data)
   const result=j.edit(draft,action,payload)
-  localStorage.setItem(key,JSON.stringify(draft))
   data=draft
+  persistData(draft)
   return result
 }
 function paper(content,classes=''){return '<section class="paper '+classes+'">'+content+'</section>'}
@@ -416,6 +474,7 @@ $('app').addEventListener('change',async e=>{
     if(draft!==editMeal&&draft!==editCandidate)return
     draft.photo=photo
     if($('imagePreview'))$('imagePreview').innerHTML=img(photo.full,'照片预览',view==='editor'?'pic':'thumb')
+    if(view==='editor')renderPhotoProgress()
   }catch(error){toast(error.message||'读不到这张照片，请换一张')}
   finally{if(photoPending===task)photoPending=null}
 })
@@ -428,7 +487,7 @@ $('app').addEventListener('submit',async e=>{
     if(photoPending)await photoPending
     const values=Object.fromEntries(new FormData(e.target))
     if(e.target.id==='mealForm'){
-      edit('saveMeal',{...editMeal,...values,...(values.favorite?{candidateId:id()}:{} )});back()
+      edit('saveMeal',{...editMeal,...values,...(values.favorite?{candidateId:id()}:{} )});await photoStoreQueue;back()
     }else{
       edit('saveCandidate',{...editCandidate,...values,enabled:values.enabled==='on'})
       editCandidate=null;render()
@@ -459,5 +518,5 @@ $('app').addEventListener('pointerup',()=>{
 $('app').addEventListener('pointercancel',()=>{if(drag){drag=null;render()}})
 // The final mobile layer performs the first render after all screen overrides load.
 
-</script><script src="mobile.js?v=20261202-mobile9"></script><script src="improvements.js?v=20261202-mobile9"></script></body>
+</script><script src="mobile.js?v=20261218-storage1"></script><script src="improvements.js?v=20261218-storage1"></script></body>
 </html>
