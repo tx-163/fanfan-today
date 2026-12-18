@@ -105,8 +105,8 @@ input,textarea,select{font-size:16px!important}.form-list label{cursor:default}.
 
 /* Enlarge every calendar sticker, with extra emphasis on multi-sticker days. */
 .calendar-page .cell .calendar-stickers{inset:17px 0 0;overflow:visible}
-.calendar-stickers[data-count="1"] img{transform:translate(0,0) rotate(var(--sticker-angle,-7deg)) scale(1.45)!important}
-.calendar-stickers[data-count="2"] img:first-child{transform:translate(0,0) rotate(var(--sticker-angle,-7deg)) scale(1.75)}
-.calendar-stickers[data-count="2"] img:nth-child(2){transform:translate(0,0) rotate(var(--sticker-angle,8deg)) scale(1.5)}
-.calendar-stickers[data-count="3"] img:first-child{transform:translate(0,0) rotate(var(--sticker-angle,-7deg)) scale(1.7)}
-.calendar-stickers[data-count="3"] img:nth-child(2),.calendar-stickers[data-count="3"] img:nth-child(3){transform:translate(0,0) rotate(var(--sticker-angle,8deg)) scale(1.45)}
+.calendar-stickers[data-count="1"] img{transform:translate(0,0) rotate(var(--sticker-angle,-7deg)) scale(1.38)!important}
+.calendar-stickers[data-count="2"] img:first-child{transform:translate(0,0) rotate(var(--sticker-angle,-7deg)) scale(2)}
+.calendar-stickers[data-count="2"] img:nth-child(2){transform:translate(0,0) rotate(var(--sticker-angle,8deg)) scale(1.7)}
+.calendar-stickers[data-count="3"] img:first-child{transform:translate(0,0) rotate(var(--sticker-angle,-7deg)) scale(2)}
+.calendar-stickers[data-count="3"] img:nth-child(2),.calendar-stickers[data-count="3"] img:nth-child(3){transform:translate(0,0) rotate(var(--sticker-angle,8deg)) scale(1.7)}
