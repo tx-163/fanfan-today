@@ -93,10 +93,11 @@ input,textarea,select{font-size:16px!important}.form-list label{cursor:default}.
 .calendar-stickers[data-count="3"] img:nth-child(2),.calendar-stickers[data-count="3"] img:nth-child(3){transform:translate(var(--sticker-x,0),var(--sticker-y,0)) rotate(var(--sticker-angle,8deg)) scale(1.16)}
 
 /* Keep the full sticker and its white edge visible while enlarging previews. */
-.calendar-page .cell .calendar-stickers{inset:25px 8px 8px}
+.calendar-page .cell .calendar-stickers{inset:22px 3px 3px;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
 .calendar-page .cell .calendar-stickers img{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px #fff);}
-.calendar-stickers[data-count="2"] img:first-child{transform:translate(0,0) rotate(var(--sticker-angle,-7deg)) scale(1.65)}
-.calendar-stickers[data-count="2"] img:nth-child(2){transform:translate(0,0) rotate(var(--sticker-angle,8deg)) scale(1.35)}
-.calendar-stickers[data-count="3"] img:first-child{transform:translate(0,0) rotate(var(--sticker-angle,-7deg)) scale(1.95)}
-.calendar-stickers[data-count="3"] img:nth-child(2),.calendar-stickers[data-count="3"] img:nth-child(3){transform:translate(0,0) rotate(var(--sticker-angle,8deg)) scale(1.55)}
-.calendar-stickers[data-count="1"] img{transform:translate(0,0) rotate(var(--sticker-angle,-7deg)) scale(1.12)}
+.calendar-stickers[data-count="2"] img:first-child{transform:translate(0,0) rotate(var(--sticker-angle,-7deg)) scale(2.4)}
+.calendar-stickers[data-count="2"] img:nth-child(2){transform:translate(0,0) rotate(var(--sticker-angle,8deg)) scale(2)}
+.calendar-stickers[data-count="3"] img:first-child{transform:translate(0,0) rotate(var(--sticker-angle,-7deg)) scale(2.35)}
+.calendar-stickers[data-count="3"] img:nth-child(2),.calendar-stickers[data-count="3"] img:nth-child(3){transform:translate(0,0) rotate(var(--sticker-angle,8deg)) scale(1.97)}
+.calendar-stickers[data-count="1"]{inset:19px 1px 1px}
+.calendar-stickers[data-count="1"] img{transform:none!important;object-fit:contain}
