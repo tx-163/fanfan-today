@@ -6,10 +6,10 @@ function setPhotoProgress(phase,label,value=null){
   photoProgress={phase,label,value,owner:editMeal?.id||''};renderPhotoProgress();
 }
 function renderPhotoProgress(){
-  const status=$('processing');if(!status||photoProgress.owner!==editMeal?.id||photoProgress.phase==='idle')return;
-  const {phase,label,value}=photoProgress;
-  const percent=value===null?'':Math.round(value*100)+'%';
-  status.innerHTML=`<div class="photo-progress ${phase}" role="group" aria-label="照片处理进度"><div class="photo-progress-label"><span>${esc(label)}</span><strong>${percent}</strong></div><progress aria-label="${esc(label)}" max="1" ${value===null?'':`value="${value}"`}></progress><small>${phase==='download'?'此百分比仅表示当前资源文件的下载进度。':phase==='prepare'||phase==='inference'||phase==='outline'?'处理中，尚未完成。你可以继续填写下方内容。':phase==='done'?'处理已完成，可以保存这一顿。':'可以保存原图，或点击重新抠图重试。'}</small></div>`;
+  const status=$('processing'),matches=photoProgress.owner===editMeal?.id&&photoProgress.phase!=='idle';
+  if(status)status.innerHTML=matches?(()=>{const {phase,label,value}=photoProgress,percent=value===null?'':Math.round(value*100)+'%';return `<div class="photo-progress ${phase}" role="group" aria-label="照片处理进度"><div class="photo-progress-label"><span>${esc(label)}</span><strong>${percent}</strong></div><progress aria-label="${esc(label)}" max="1" ${value===null?'':`value="${value}"`}></progress><small>${phase==='download'?'此百分比仅表示当前资源文件的下载进度。':phase==='prepare'||phase==='inference'||phase==='outline'?'处理中，尚未完成。你可以继续填写下方内容。':phase==='done'?'处理已完成，可以保存这一顿。':'可以保存原图，或点击重新抠图重试。'}</small></div>`})():'';
+  const zone=$('mealForm')?.querySelector('.upload-zone');zone?.querySelector('.cutout-preview')?.remove();
+  if(zone&&matches&&photoProgress.phase==='done'&&photoMode!=='original'&&editMeal.photo?.thumb?.startsWith('data:image/png'))zone.insertAdjacentHTML('beforeend',`<img class="cutout-preview" src="${esc(editMeal.photo.thumb)}" alt="抠图贴纸描边预览">`);
 }
 function syncMealDraft(){
   const form=$('mealForm');if(!form||!editMeal)return;
@@ -29,19 +29,19 @@ render=function(){
   if(view==='calendar')$('app').style.setProperty('--calendar-rows',j.calendar(data,month,current).cells.length/7);
   if(view==='editor'){
     const zone=$('mealForm').querySelector('.upload-zone');
-    zone.insertAdjacentHTML('afterend',`<div class="photo-tools">${button('调整照片大小 / 位置','reframePhoto','','secondary')}${button('修整贴纸边缘','refineSticker','','secondary')}${editMeal.photo?button('重新抠图','recutPhoto','','secondary'):''}<label>抠图模式 <select id="photoMode"><option value="fast" ${photoMode==='fast'?'selected':''}>快速</option><option value="fine" ${photoMode==='fine'?'selected':''}>精细</option><option value="original" ${photoMode==='original'?'selected':''}>保留原图</option></select></label></div>`);
+    zone.insertAdjacentHTML('afterend',`<div class="photo-storage-note">照片保存在本机数据库，按每月约 40 张贴纸预留一年的记录空间。</div><div class="photo-tools">${button('调整照片大小 / 位置','reframePhoto','','secondary')}${button('修整贴纸边缘','refineSticker','','secondary')}${editMeal.photo?button('重新抠图','recutPhoto','','secondary'):''}<label>抠图模式 <select id="photoMode"><option value="fast" ${photoMode==='fast'?'selected':''}>快速</option><option value="fine" ${photoMode==='fine'?'selected':''}>精细</option><option value="original" ${photoMode==='original'?'selected':''}>保留原图</option></select></label></div>`);
     if(photoPending){$('processing').textContent='图片正在处理中，可以先填写其他内容';$('mealForm').querySelector('.editor-save').disabled=true;}
     renderPhotoProgress();
   }
   if(view==='wall'){
     const board=$('board');
-    board.insertAdjacentHTML('beforeend',`<svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none"><defs><filter id="sticker-white-edge" x="-30%" y="-30%" width="160%" height="160%"><feMorphology in="SourceAlpha" operator="dilate" radius="2.5" result="edge"/><feFlood flood-color="white"/><feComposite in2="edge" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg>`);
+    board.insertAdjacentHTML('beforeend',`<svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none"><defs><filter id="sticker-white-edge" x="-30%" y="-30%" width="160%" height="160%"><feMorphology in="SourceAlpha" operator="dilate" radius="2.2" result="edge"/><feFlood flood-color="white"/><feComposite in2="edge" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg>`);
     const ratio=board.clientWidth/Math.max(1,board.clientHeight);
     board.querySelectorAll('[data-tile]').forEach((el,i)=>{const t=wallData().tiles[i];el.style.height=t.size*ratio+'%';el.style.top=t.y*(1-t.size*ratio/100)+'%';el.style.setProperty('--tile-angle',t.angle+'deg');el.style.transform=`rotate(${t.angle}deg)`;el.style.zIndex=t.z;});
     if(adjust&&selectedTile){const selected=board.querySelector(`[data-tile="${selectedTile}"]`);if(selected){selected.style.setProperty('z-index','1000','important');showResizeHandle(selected);}}
   }
 };
-$('app').addEventListener('change',e=>{if(e.target.id==='photoMode')photoMode=e.target.value;});
+$('app').addEventListener('change',e=>{if(e.target.id==='photoMode'){photoMode=e.target.value;renderPhotoProgress();}});
 // A malformed pointer cancellation must never re-render a form while scrolling.
 $('app').addEventListener('pointercancel',e=>{if(view==='editor'){e.stopImmediatePropagation();}},true);
 // Preserve the latest form values before any action can replace its DOM.
@@ -219,4 +219,4 @@ actions.shake=async()=>{
 };
 window.addEventListener('deviceorientation',e=>{if(view!=='wall'||e.gamma==null)return;if(e.beta==null)return;const angle=(screen.orientation?.angle??window.orientation??0)*Math.PI/180;updateWallTilt(e.gamma*Math.cos(angle)+(e.beta-25)*Math.sin(angle),25+(e.beta-25)*Math.cos(angle)-e.gamma*Math.sin(angle));});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(motionFrame);motionFrame=0;motionBodies=[];}});
-render();
+initializePhotoStorage();
